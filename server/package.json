@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "server": "nodemon index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit check",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +29,7 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.1.0",
     "express-validator": "^7.3.2",
     "inngest": "3.54.0",
@@ -32,11 +37,13 @@
     "langchain": "^1.5.10",
     "mongoose": "^8.16.0",
     "openai": "^7.22.0",
+    "pg": "^8.23.1",
     "stripe": "^18.3.0",
     "svix": "^1.69.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "drizzle-kit": "^0.31.11",
     "nodemon": "^3.1.10"
   }
 }
