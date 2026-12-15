@@ -1,12 +1,7 @@
 import axios from 'axios';
 
-// Access token lives in memory — not localStorage (XSS-safe)
-let _accessToken = null;
-
-export const setAccessToken = (token) => { _accessToken = token; };
-export const getAccessToken = () => _accessToken;
-export const clearAccessToken = () => { _accessToken = null; };
-
+// Login state is a server-side session. The server sets an httpOnly cookie that JavaScript cannot read,
+// so there is no token to store in the client. `withCredentials` makes the browser send the cookie.
 const api = axios.create({ baseURL: import.meta.env?.VITE_BASE_URL || '', withCredentials: true });
 
 export const authRegister = (name, email, password, image = '') =>
@@ -15,11 +10,8 @@ export const authRegister = (name, email, password, image = '') =>
 export const authLogin = (email, password) =>
   api.post('/api/auth/login', { email, password });
 
-export const authRefresh = () =>
-  api.post('/api/auth/refresh');
-
 export const authLogout = () =>
   api.post('/api/auth/logout');
 
-export const authMe = (token) =>
-  api.get('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+export const authMe = () =>
+  api.get('/api/auth/me');

@@ -1,34 +1,12 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import axios from 'axios';
-import {
-  authLogin,
-  authLogout,
-  authMe,
-  authRefresh,
-  authRegister,
-  clearAccessToken,
-  getAccessToken,
-  setAccessToken,
-} from '../../services/auth.service.js';
+import { authLogin, authLogout, authMe, authRegister } from '../../services/auth.service.js';
 
-export const getToken = async () => {
-  const current = getAccessToken();
-  if (current) return current;
-  try {
-    const { data } = await authRefresh();
-    setAccessToken(data.accessToken);
-    return data.accessToken;
-  } catch {
-    return null;
-  }
-};
-
+// On every page load the browser sends the session cookie; the server answers with the user or 401.
 export const bootstrapAuth = createAsyncThunk('auth/bootstrap', async (_, { rejectWithValue }) => {
   try {
-    const { data: refreshData } = await authRefresh();
-    setAccessToken(refreshData.accessToken);
-    const { data: meData } = await authMe(refreshData.accessToken);
-    return meData.user;
+    const { data } = await authMe();
+    return data.user;
   } catch (err) {
     return rejectWithValue(err.response?.data?.message || err.message);
   }
@@ -37,7 +15,6 @@ export const bootstrapAuth = createAsyncThunk('auth/bootstrap', async (_, { reje
 export const loginUser = createAsyncThunk('auth/login', async ({ email, password }, { rejectWithValue }) => {
   try {
     const { data } = await authLogin(email, password);
-    setAccessToken(data.accessToken);
     return data.user;
   } catch (err) {
     return rejectWithValue(err.response?.data?.message || err.message);
@@ -47,7 +24,6 @@ export const loginUser = createAsyncThunk('auth/login', async ({ email, password
 export const registerUser = createAsyncThunk('auth/register', async ({ name, email, password }, { rejectWithValue }) => {
   try {
     const { data } = await authRegister(name, email, password);
-    setAccessToken(data.accessToken);
     return data.user;
   } catch (err) {
     return rejectWithValue(err.response?.data?.message || err.message);
@@ -55,20 +31,12 @@ export const registerUser = createAsyncThunk('auth/register', async ({ name, ema
 });
 
 export const logoutUser = createAsyncThunk('auth/logout', async () => {
-  try {
-    await authLogout();
-  } finally {
-    clearAccessToken();
-  }
+  await authLogout();
 });
 
 export const checkAdmin = createAsyncThunk('auth/checkAdmin', async (_, { rejectWithValue }) => {
   try {
-    const token = await getToken();
-    if (!token) return false;
-    const { data } = await axios.get('/api/admin/is-admin', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const { data } = await axios.get('/api/admin/is-admin');
     return Boolean(data.isAdmin);
   } catch (err) {
     return rejectWithValue(err.response?.data?.message || err.message);

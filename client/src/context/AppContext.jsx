@@ -6,7 +6,6 @@ import { useAppDispatch, useAppSelector } from '../store/hooks.js';
 import {
   bootstrapAuth,
   checkAdmin,
-  getToken,
   loginUser,
   logoutUser,
   registerUser,
@@ -62,6 +61,7 @@ export const AppProvider = ({ children }) => {
         navigate('/');
         toast.error('Not authorized to view this page.');
       }
+      console.error(error)
       return false;
     }
   }, [dispatch, location.pathname, navigate]);
@@ -92,7 +92,6 @@ export const AppProvider = ({ children }) => {
   const value = {
     axios,
     user,
-    getToken,
     navigate,
     isAdmin,
     shows,
