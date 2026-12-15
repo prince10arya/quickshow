@@ -89,7 +89,6 @@
   "87": "QuickShow — Production Observability & Telemetry",
   "88": "QuickShow — Reservation & Seat Hold Lifecycle",
   "89": "QuickShow — Target Modular Monolith Architecture",
-  "90": "chat.errors.ts",
   "91": "chat-architecture.test.ts",
   "92": "QuickShow — Caching Strategy",
   "93": "SeatLayout.jsx",
@@ -169,6 +168,5 @@
   "167": "scripts",
   "168": "chat-http.test.ts",
   "169": "load",
-  "170": "bookings.test.ts",
   "171": "shows.test.ts"
 }
