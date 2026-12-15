@@ -39,10 +39,6 @@ const fromPostgres = (pg: PgErrorLike): ApiError | undefined => {
 const toApiError = (error: unknown): ApiError => {
   if (error instanceof ApiError) return error;
 
-  const name = (error as { name?: string } | null)?.name;
-  if (name === 'JsonWebTokenError') return new ApiError(401, 'Invalid authentication token', 'INVALID_TOKEN');
-  if (name === 'TokenExpiredError') return new ApiError(401, 'Authentication token has expired', 'TOKEN_EXPIRED');
-
   const pg = findPgError(error);
   const mapped = pg && fromPostgres(pg);
   if (mapped) return mapped;

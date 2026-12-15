@@ -166,7 +166,7 @@ test('Idempotency Middleware: same key with another payload gets 422; keys are s
 
   const otherUser = makeRes();
   const otherReq = makeReq('idem_scope', { a: 1 });
-  otherReq.user = { sub: 'user-2', role: 'user', iat: 0, exp: 0, iss: 'test' };
+  otherReq.user = { sub: 'user-2', role: 'user', sessionId: 'session-2' };
   let ran = 0;
   await idempotencyMiddleware(otherReq, otherUser.res, () => {
     ran += 1;

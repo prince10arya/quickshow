@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 process.env.DATABASE_URL ??= 'postgres://unused:unused@127.0.0.1:1/unused';
-process.env.JWT_SECRET ??= 'test-access-secret';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret';
 
 const { runAgentStream, widgetFromToolOutput } = await import('../src/modules/chat/agent/stream-handler.js');
 const { extractJsonPayload, parseAgentEvent, chunkText } = await import('../src/modules/chat/agent/stream-events.js');

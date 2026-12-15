@@ -6,11 +6,12 @@ import { startTestDb, type TestDb } from './helpers/test-db.js';
 
 const testDb: TestDb = await startTestDb();
 const { default: express } = await import('express');
+const { default: cookieParser } = await import('cookie-parser');
 const { ChatService } = await import('../src/modules/chat/chat.service.js');
 const { createChatController } = await import('../src/modules/chat/chat.controller.js');
 const { createChatRouter } = await import('../src/modules/chat/chat.routes.js');
 const { globalErrorHandler } = await import('../src/middlewares/error.middleware.js');
-const { signAccessToken } = await import('../src/modules/auth/auth.service.js');
+const { sessionsService } = await import('../src/modules/auth/sessions.service.js');
 const { chatConversationService } = await import('../src/modules/chat/chat-conversation.service.js');
 const { bookingSessionService } = await import('../src/modules/booking-sessions/booking-session.service.js');
 const { contextBuilder } = await import('../src/modules/context/context.builder.js');
@@ -51,6 +52,7 @@ const json = { 'Content-Type': 'application/json' };
 before(async () => {
   const app = express();
   app.use(express.json());
+  app.use(cookieParser());
   app.use('/api/chat', createChatRouter(createChatController(service)));
   app.use(globalErrorHandler);
   server = app.listen(0);
@@ -60,7 +62,7 @@ beforeEach(async () => {
   await testDb.reset();
   runner = defaultRunner;
   userId = await seedUser();
-  auth = { ...json, Authorization: `Bearer ${signAccessToken({ sub: userId, role: 'user' })}` };
+  auth = { ...json, Cookie: `qs_session=${(await sessionsService.create(userId)).token}` };
 });
 after(async () => {
   server.close();
@@ -198,9 +200,12 @@ describe('POST /api/chat/stream', () => {
     await ok.text();
   });
 
-  it('rejects a bad token (401) but lets header-less guests in', async () => {
-    const response = await post('/stream', { message: 'hi' }, { ...json, Authorization: 'Bearer nope' });
-    assert.equal(response.status, 401);
+  it('treats a stale or unknown session cookie exactly like a guest (browsers resend expired cookies)', async () => {
+    const guest = await post('/stream', { message: 'hi' }, json);
+    const stale = await post('/stream', { message: 'hi' }, { ...json, Cookie: 'qs_session=nope' });
+    assert.equal(stale.status, guest.status);
+    await guest.text();
+    await stale.text();
   });
 });
 
@@ -229,7 +234,7 @@ describe('POST /api/chat/messages', () => {
 
     await testDb.reset();
     userId = await seedUser();
-    auth = { ...json, Authorization: `Bearer ${signAccessToken({ sub: userId, role: 'user' })}` };
+    auth = { ...json, Cookie: `qs_session=${(await sessionsService.create(userId)).token}` };
     runner = async () => {
       throw new Error('socket hang up');
     };

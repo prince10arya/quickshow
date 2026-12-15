@@ -63,8 +63,6 @@ export const startTestDb = async (): Promise<TestDb> => {
   process.env.NODE_ENV = 'test';
   process.env.DATABASE_URL = `postgres://postgres:postgres@127.0.0.1:${port}/postgres`;
   process.env.DB_POOL_MAX = '1';
-  process.env.JWT_SECRET ??= 'test-access-secret';
-  process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret';
 
   const tables = await pg.query<{ tablename: string }>(
     `select tablename from pg_tables where schemaname = 'public' and tablename <> '__drizzle_migrations'`

@@ -18,13 +18,25 @@ after(async () => {
 
 const registerInput = { name: 'Ada Lovelace', email: 'ada@example.com', password: 'secret1' };
 
-test('register stores a hashed password, lowercases the email, and issues tokens', async () => {
-  const { authService, verifyAccessToken } = await import('../src/modules/auth/auth.service.js');
-  const { user, accessToken } = await authService.register({ ...registerInput, email: 'Ada@Example.com' });
+const statusOf = (error: unknown): number | undefined => (error as { statusCode?: number } | undefined)?.statusCode;
+
+/** Runs a middleware to completion and returns what it passed to `next` (undefined = allowed). */
+const run = (handler: RequestHandler, req: Request): Promise<unknown> =>
+  new Promise((resolve) => {
+    const res = { cookie: () => res } as unknown as Response;
+    handler(req, res, (arg?: unknown) => resolve(arg));
+  });
+
+const cookieReq = (token?: string): Request =>
+  ({ headers: {}, cookies: token ? { qs_session: token } : {} }) as unknown as Request;
+
+test('register stores a hashed password, lowercases the email, and starts a session', async () => {
+  const { authService } = await import('../src/modules/auth/auth.service.js');
+  const { user, session } = await authService.register({ ...registerInput, email: 'Ada@Example.com' });
 
   assert.equal(user.email, 'ada@example.com');
   assert.equal(user.role, 'user');
-  assert.equal(verifyAccessToken(accessToken).sub, user._id);
+  assert.ok(session.token.length >= 40, 'token is long and random');
 
   const { db } = await import('../src/config/db.js');
   const { sql } = await import('drizzle-orm');
@@ -48,6 +60,7 @@ test('login accepts the right password and rejects a wrong one with 401', async 
   const ok = await authService.login({ email: registerInput.email, password: registerInput.password });
   assert.equal(ok.user.name, 'Ada Lovelace');
   assert.ok(!('passwordHash' in ok.user));
+  assert.ok(ok.session.token);
 
   await assert.rejects(
     () => authService.login({ email: registerInput.email, password: 'wrong-password' }),
@@ -55,45 +68,61 @@ test('login accepts the right password and rejects a wrong one with 401', async 
   );
 });
 
-test('refresh issues a new pair for a valid refresh token and rejects missing or bad tokens', async () => {
+test('logout ends the session; a missing token is not an error', async () => {
   const { authService } = await import('../src/modules/auth/auth.service.js');
-  const { refreshToken } = await authService.register(registerInput);
+  const { sessionsService } = await import('../src/modules/auth/sessions.service.js');
+  const { session } = await authService.register(registerInput);
 
-  const next = await authService.refresh(refreshToken);
-  assert.ok(next.accessToken && next.refreshToken);
-
-  await assert.rejects(() => authService.refresh(undefined), (e: { statusCode?: number }) => e.statusCode === 401);
-  await assert.rejects(() => authService.refresh('garbage'), (e: { statusCode?: number }) => e.statusCode === 401);
+  assert.ok(await sessionsService.authenticate(session.token));
+  await authService.logout(session.token);
+  assert.equal(await sessionsService.authenticate(session.token), null);
+  await authService.logout(undefined);
 });
 
-test('protect attaches req.user for a valid bearer token and rejects otherwise', async () => {
+test('protect attaches req.user for a valid session cookie and rejects otherwise', async () => {
   const { authService } = await import('../src/modules/auth/auth.service.js');
   const { protect, optionalProtect, protectAdmin } = await import('../src/middlewares/auth.middleware.js');
-  const { accessToken, user } = await authService.register(registerInput);
+  const { user, session } = await authService.register(registerInput);
 
-  const statusOf = (error: unknown): number | undefined => (error as { statusCode?: number } | undefined)?.statusCode;
-  const run = (handler: RequestHandler, req: Request): { error: unknown } => {
-    const outcome = { error: 'not called' as unknown };
-    handler(req, {} as Response, (arg?: unknown) => {
-      outcome.error = arg;
-    });
-    return outcome;
-  };
-
-  const req = { headers: { authorization: `Bearer ${accessToken}` } } as Request;
-  assert.equal(run(protect, req).error, undefined);
+  const req = cookieReq(session.token);
+  assert.equal(await run(protect, req), undefined);
   assert.equal(req.user?.sub, user._id);
+  assert.equal(req.user?.role, 'user');
 
-  assert.equal(statusOf(run(protect, { headers: {} } as Request).error), 401);
+  assert.equal(statusOf(await run(protect, cookieReq())), 401);
+  assert.equal(statusOf(await run(protect, cookieReq('not-a-real-token'))), 401);
 
-  const guest = { headers: {} } as Request;
-  assert.equal(run(optionalProtect, guest).error, undefined);
+  const guest = cookieReq();
+  assert.equal(await run(optionalProtect, guest), undefined);
   assert.equal(guest.user, undefined);
 
+  // an Authorization header is ignored: only the cookie authenticates
+  const bearerOnly = { headers: { authorization: `Bearer ${session.token}` }, cookies: {} } as unknown as Request;
+  assert.equal(statusOf(await run(protect, bearerOnly)), 401);
+
   // a plain user must not pass the admin guard
-  const adminReq = { headers: { authorization: `Bearer ${accessToken}` } } as Request;
+  const adminReq = cookieReq(session.token);
   const [, requireAdmin] = protectAdmin;
   assert.ok(requireAdmin);
-  run(protect, adminReq);
-  assert.equal(statusOf(run(requireAdmin, adminReq).error), 403);
+  await run(protect, adminReq);
+  assert.equal(statusOf(await run(requireAdmin, adminReq)), 403);
+});
+
+test('a role change applies on the next request (role is read from users, not the cookie)', async () => {
+  const { authService } = await import('../src/modules/auth/auth.service.js');
+  const { protectAdmin } = await import('../src/middlewares/auth.middleware.js');
+  const { db } = await import('../src/config/db.js');
+  const { sql } = await import('drizzle-orm');
+  const { session } = await authService.register(registerInput);
+  const [protect, requireAdmin] = protectAdmin;
+  assert.ok(requireAdmin);
+
+  const before = cookieReq(session.token);
+  await run(protect, before);
+  assert.equal(statusOf(await run(requireAdmin, before)), 403);
+
+  await db.execute(sql`UPDATE users SET role = 'admin'`);
+  const after = cookieReq(session.token);
+  await run(protect, after);
+  assert.equal(await run(requireAdmin, after), undefined);
 });

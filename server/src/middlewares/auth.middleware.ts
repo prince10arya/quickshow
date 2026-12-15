@@ -1,33 +1,35 @@
 import type { RequestHandler } from 'express';
-import { verifyAccessToken } from '../modules/auth/auth.service.js';
+import { env } from '../config/env.js';
+import { SESSION_COOKIE, sessionCookieOptions } from '../modules/auth/auth-cookie.js';
+import { sessionsService } from '../modules/auth/sessions.service.js';
 import { ApiError } from '../utils/api-error.js';
+import { asyncHandler } from '../utils/async-handler.js';
 
-const BEARER = 'Bearer ';
+/** Reads the session cookie and attaches `req.user`. Returns false when there is no valid session. */
+const attachSession: RequestHandler = asyncHandler(async (req, res, next) => {
+  const token: unknown = req.cookies?.[SESSION_COOKIE];
+  if (typeof token !== 'string' || token === '') return next();
 
-/** Attaches `req.user` from the JWT. Rejects when the token is missing or invalid. */
-export const protect: RequestHandler = (req, _res, next) => {
-  const header = req.headers.authorization;
-  if (!header?.startsWith(BEARER)) return next(ApiError.unauthorized('Authentication required'));
-  try {
-    req.user = verifyAccessToken(header.slice(BEARER.length));
-    return next();
-  } catch {
-    return next(ApiError.unauthorized('Invalid or expired token'));
+  const session = await sessionsService.authenticate(token);
+  if (!session) return next();
+
+  req.user = session.user;
+  if (session.renewed) {
+    // Sliding expiry: give the browser a fresh maxAge so the cookie does not expire before the session.
+    res.cookie(SESSION_COOKIE, token, sessionCookieOptions(env.NODE_ENV, session.expiresAt.getTime() - Date.now()));
   }
-};
+  return next();
+});
 
-/** Attaches `req.user` when a valid bearer token is present, and lets guests through. */
-export const optionalProtect: RequestHandler = (req, _res, next) => {
-  const header = req.headers.authorization;
-  if (!header) return next();
-  if (!header.startsWith(BEARER)) return next(ApiError.unauthorized('Invalid authorization header'));
-  try {
-    req.user = verifyAccessToken(header.slice(BEARER.length));
-    return next();
-  } catch {
-    return next(ApiError.unauthorized('Invalid or expired token'));
-  }
-};
+/** Requires a valid session cookie and attaches `req.user`. */
+export const protect: RequestHandler = (req, res, next) =>
+  attachSession(req, res, (error?: unknown) => {
+    if (error) return next(error);
+    return req.user ? next() : next(ApiError.unauthorized('Authentication required'));
+  });
+
+/** Attaches `req.user` when a valid session cookie is present, and lets guests through. */
+export const optionalProtect: RequestHandler = attachSession;
 
 const requireAdmin: RequestHandler = (req, _res, next) => {
   if (req.user?.role !== 'admin') return next(ApiError.forbidden('Admin access required'));

@@ -4,8 +4,6 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 process.env.DATABASE_URL ??= 'postgres://unused:unused@127.0.0.1:1/unused';
-process.env.JWT_SECRET ??= 'test-access-secret';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret';
 
 const serverDir = process.cwd();
 const chatDir = join(serverDir, 'src', 'modules', 'chat');

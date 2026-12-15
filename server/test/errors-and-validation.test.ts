@@ -4,8 +4,6 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 
 process.env.DATABASE_URL ??= 'postgres://unused:unused@127.0.0.1:1/unused';
-process.env.JWT_SECRET ??= 'test-access-secret';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret';
 
 const { ApiError } = await import('../src/utils/api-error.js');
 const { globalErrorHandler, notFoundHandler } = await import('../src/middlewares/error.middleware.js');
@@ -71,10 +69,8 @@ test('globalErrorHandler maps Postgres unique violations (also when wrapped by d
   assert.equal(runError(wrapped).body?.code, 'DUPLICATE_KEY');
 });
 
-test('globalErrorHandler maps an invalid uuid (22P02) to 400 and JWT errors to 401', () => {
+test('globalErrorHandler maps an invalid uuid (22P02) to 400', () => {
   assert.equal(runError(Object.assign(new Error('bad uuid'), { code: '22P02' })).status, 400);
-  assert.equal(runError(Object.assign(new Error('jwt malformed'), { name: 'JsonWebTokenError' })).status, 401);
-  assert.equal(runError(Object.assign(new Error('jwt expired'), { name: 'TokenExpiredError' })).body?.code, 'TOKEN_EXPIRED');
 });
 
 test('globalErrorHandler turns unknown errors into a 500 without leaking details', () => {

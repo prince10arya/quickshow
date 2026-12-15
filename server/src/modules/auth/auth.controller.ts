@@ -1,46 +1,42 @@
-import type { CookieOptions, Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { env } from '../../config/env.js';
 import { getValidated } from '../../middlewares/validate.middleware.js';
 import { ApiError } from '../../utils/api-error.js';
+import { SESSION_COOKIE, sessionCookieClearOptions, sessionCookieOptions } from './auth-cookie.js';
 import { authService } from './auth.service.js';
 import type { loginSchemas, registerSchemas } from './auth.schema.js';
+import type { NewSession, SessionMeta } from './auth.types.js';
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const sessionMeta = (req: Request): SessionMeta => ({
+  userAgent: req.get('user-agent'),
+  ip: req.ip,
+});
 
-const cookieOptions: CookieOptions = {
-  httpOnly: true,
-  secure: env.NODE_ENV === 'production',
-  sameSite: 'none',
-  maxAge: SEVEN_DAYS_MS,
+const setSessionCookie = (res: Response, session: NewSession): void => {
+  res.cookie(SESSION_COOKIE, session.token, sessionCookieOptions(env.NODE_ENV, session.expiresAt.getTime() - Date.now()));
 };
 
 export const authController = {
   async register(req: Request, res: Response) {
     const { body } = getValidated<typeof registerSchemas>(req);
-    const { user, accessToken, refreshToken } = await authService.register(body);
-    res.cookie('refreshToken', refreshToken, cookieOptions);
-    res.status(201).json({ success: true, accessToken, user });
+    // A new login never reuses an old session: end any session this browser still holds.
+    await authService.logout(req.cookies?.[SESSION_COOKIE]);
+    const { user, session } = await authService.register(body, sessionMeta(req));
+    setSessionCookie(res, session);
+    res.status(201).json({ success: true, user });
   },
 
   async login(req: Request, res: Response) {
     const { body } = getValidated<typeof loginSchemas>(req);
-    const { user, accessToken, refreshToken } = await authService.login(body);
-    res.cookie('refreshToken', refreshToken, cookieOptions);
-    res.json({ success: true, accessToken, user });
+    await authService.logout(req.cookies?.[SESSION_COOKIE]);
+    const { user, session } = await authService.login(body, sessionMeta(req));
+    setSessionCookie(res, session);
+    res.json({ success: true, user });
   },
 
-  async refresh(req: Request, res: Response) {
-    const { accessToken, refreshToken } = await authService.refresh(req.cookies?.refreshToken);
-    res.cookie('refreshToken', refreshToken, cookieOptions);
-    res.json({ success: true, accessToken });
-  },
-
-  logout(_req: Request, res: Response) {
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      sameSite: 'strict',
-      secure: env.NODE_ENV === 'production',
-    });
+  async logout(req: Request, res: Response) {
+    await authService.logout(req.cookies?.[SESSION_COOKIE]);
+    res.clearCookie(SESSION_COOKIE, sessionCookieClearOptions(env.NODE_ENV));
     res.json({ success: true, message: 'Logged out' });
   },
 
