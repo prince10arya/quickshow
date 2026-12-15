@@ -60,6 +60,12 @@ The browser sends the cookie automatically, so state-changing requests must be p
 
 `sessions`: `id`, `user_id` (FK to `users`, `ON DELETE CASCADE`), `token_hash` (unique), `user_agent`, `ip`, `created_at`, `last_seen_at`, `expires_at`. Indexes on `user_id` and `expires_at`.
 
+## Deployment: keep the cookie first-party
+
+The client and the API are separate Vercel projects on `*.vercel.app`. `vercel.app` is on the Public Suffix List, so two `*.vercel.app` domains are different sites, and a cookie set by the API is a third-party cookie. Safari, Firefox and Chrome with third-party cookies blocked drop it, and every page reload logs the user out (`/api/auth/me` returns 401).
+
+So the browser never talks to the API domain directly. `client/vercel.json` rewrites `/api/:path*` on the client domain to the API project, the client is built with an empty `VITE_BASE_URL`, and the cookie is first-party. The Stripe webhook still points at the API domain directly. Custom domains on one parent domain (`app.example.com`, `api.example.com`) would also work without the rewrite.
+
 ## Behavior notes
 
 - Optional-auth routes (`/api/chat/*`) treat a stale or unknown cookie as a guest. Browsers resend expired cookies, so answering `401` there would break guest chat.
