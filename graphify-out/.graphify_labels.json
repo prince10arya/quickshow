@@ -89,7 +89,6 @@
   "87": "QuickShow — Production Observability & Telemetry",
   "88": "QuickShow — Reservation & Seat Hold Lifecycle",
   "89": "QuickShow — Target Modular Monolith Architecture",
-  "90": "chat.errors.ts",
   "91": "chat-architecture.test.ts",
   "92": "QuickShow — Caching Strategy",
   "93": "SeatLayout.jsx",
@@ -160,5 +159,14 @@
   "158": "Key Architectural Invariants (LLM separation, two-tier holds, idempotency, async non-critical path)",
   "159": "drizzle.config.ts",
   "160": "chat-agent-factory-no-key.test.ts",
-  "161": "chat-utils.test.ts"
+  "161": "chat-utils.test.ts",
+  "162": "Bug report: user is logged out when the page is refreshed",
+  "163": "test-db.ts",
+  "164": "memory.repository.ts",
+  "165": "chat-fixtures.ts",
+  "166": "package.json",
+  "167": "scripts",
+  "168": "chat-http.test.ts",
+  "169": "load",
+  "171": "shows.test.ts"
 }
