@@ -17,7 +17,7 @@ import { useAppContext } from './../../context/AppContext';
 const DashBoard = () => {
   const currency = import.meta.env.VITE_CURRENCY;
 
-  const {axios, getToken, user} = useAppContext()
+  const {axios, user} = useAppContext()
 
 
   const [dashboardData, setDashboardData] = useState({
@@ -53,9 +53,7 @@ const DashBoard = () => {
 
   const fetchDashboardData = async () => {
     try {
-      const { data } = await axios.get("/api/admin/dashboard", {headers: {
-        Authorization: `Bearer ${await getToken()}`
-      }})
+      const { data } = await axios.get("/api/admin/dashboard")
       if(data.success){
         setDashboardData(data.dashboardData)
         setLoading(false)

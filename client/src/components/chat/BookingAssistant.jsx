@@ -8,7 +8,7 @@ import AgentThinking from './AgentThinking/AgentThinking';
 import { useChatStream } from './hooks/useChatStream';
 
 export const BookingAssistant = ({ onClose }) => {
-  const { axios, getToken, navigate, user } = useAppContext();
+  const { axios, navigate, user } = useAppContext();
   const {
     messages,
     loading,
@@ -45,19 +45,17 @@ export const BookingAssistant = ({ onClose }) => {
   };
 
   const proceedToPayment = async (summary) => {
-    const token = await getToken();
-    if (!token) {
+    if (!user) {
       navigate('/login');
       return;
     }
     setPaying(true);
     setActionError('');
     try {
-      const { data } = await axios.post(
-        '/api/bookings/create',
-        { showId: summary.show.id, selectedSeats: summary.seats },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const { data } = await axios.post('/api/bookings/create', {
+        showId: summary.show.id,
+        selectedSeats: summary.seats,
+      });
       if (!data.success) throw new Error(data.message || 'Could not create the booking.');
       window.location.href = data.url;
     } catch (requestError) {

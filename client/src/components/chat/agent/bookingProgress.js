@@ -38,6 +38,7 @@ export const selectCurrentBookingStep = (events = [], messages = []) => {
       }
       if (Array.isArray(msg?.widgets)) {
         if (msg.widgets.some((w) => w?.type === 'booking_summary')) return 'review';
+        if (msg.widgets.some((w) => w?.type === 'seat_picker')) return 'seats';
         if (msg.widgets.some((w) => w?.type === 'showtimes')) return 'show';
         if (msg.widgets.some((w) => w?.type === 'movie_grid')) return 'discover';
       }

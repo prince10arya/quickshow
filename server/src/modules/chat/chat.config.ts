@@ -1,0 +1,15 @@
+import { env } from '../../config/env.js';
+
+export const CHAT_CONFIG = {
+  TIME_ZONE: env.CHAT_TIME_ZONE,
+  MONTHLY_BUDGET_USD: env.CHAT_MONTHLY_BUDGET_USD,
+  REQUEST_RESERVE_USD: env.CHAT_REQUEST_RESERVE_USD,
+  INPUT_USD_PER_MILLION: env.CHAT_INPUT_USD_PER_MILLION,
+  OUTPUT_USD_PER_MILLION: env.CHAT_OUTPUT_USD_PER_MILLION,
+  MAX_TICKETS: 5,
+  MAX_HISTORY: 14,
+  DEFAULT_MODEL: env.CHAT_MODEL || 'gemma4:latest',
+  TEMPERATURE: 0.2,
+} as const;
+
+export type ChatConfig = typeof CHAT_CONFIG;

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import BookingTicketWidget from './widgets/BookingTicketWidget';
 import GenreChipsWidget from './widgets/GenreChipsWidget';
 import MovieGridWidget from './widgets/MovieGridWidget';
+import SeatPickerWidget from './widgets/SeatPickerWidget';
 import ShowtimesWidget from './widgets/ShowtimesWidget';
 import ToolThinkingWidget from './widgets/ToolThinkingWidget';
 import QuickPrompts from './QuickPrompts';
@@ -81,6 +82,13 @@ export const ChatMessageList = ({
                 return (
                   <div key={`widget-${wIdx}`} className="w-full max-w-[95%]">
                     <ShowtimesWidget widget={widget} onSelectPrompt={onSelectPrompt} />
+                  </div>
+                );
+              }
+              if (widget.type === 'seat_picker') {
+                return (
+                  <div key={`widget-${wIdx}`} className="w-full max-w-[95%]">
+                    <SeatPickerWidget widget={widget} onSelectPrompt={onSelectPrompt} />
                   </div>
                 );
               }
