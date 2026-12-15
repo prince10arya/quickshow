@@ -240,7 +240,12 @@ describe('POST /api/chat/messages', () => {
     };
     const upstream = await post('/messages', { message: 'hi' }, auth);
     assert.equal(upstream.status, 502);
-    assert.deepEqual(await upstream.json(), { success: false, message: 'socket hang up', code: 'CHAT_ERROR' });
+    // The provider's raw error text stays in the server log.
+    assert.deepEqual(await upstream.json(), {
+      success: false,
+      message: 'The assistant failed to respond. Please try again.',
+      code: 'ASSISTANT_UPSTREAM_ERROR',
+    });
   });
 
   it('validates like the stream endpoint', async () => {

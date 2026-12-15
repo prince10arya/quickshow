@@ -354,13 +354,16 @@ describe('ChatService.runTurn', () => {
     assert.equal(streamed.message, '');
   });
 
-  it('maps agent failures: budget -> 429, unavailable -> 503, anything else -> 502 CHAT_ERROR', async () => {
+  it('maps agent failures: budget -> 429, unavailable -> 503, outages keep their code, DB rule breaks -> 500, the rest -> 502', async () => {
     const userId = await seedUser();
     const failures: Array<[unknown, number, string]> = [
       [Object.assign(new Error('limit'), { code: 'BUDGET_EXCEEDED' }), 429, 'BUDGET_EXCEEDED'],
       [Object.assign(new Error('no key'), { code: 'ASSISTANT_UNAVAILABLE' }), 503, 'ASSISTANT_UNAVAILABLE'],
-      [new Error('socket hang up'), 502, 'CHAT_ERROR'],
-      [Object.assign(new Error('pg'), { code: '23505' }), 502, 'CHAT_ERROR'],
+      [new Error('socket hang up'), 502, 'ASSISTANT_UPSTREAM_ERROR'],
+      [Object.assign(new Error('pg'), { code: '23505' }), 500, 'INTERNAL_ERROR'],
+      [Object.assign(new Error('pg down'), { code: '57P01' }), 503, 'DATABASE_UNAVAILABLE'],
+      [Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }), 503, 'SERVICE_UNAVAILABLE'],
+      [Object.assign(new Error('Rate limit reached'), { status: 429, name: 'RateLimitError' }), 503, 'UPSTREAM_RATE_LIMITED'],
     ];
     for (const [failure, status, code] of failures) {
       const { service } = await buildService(async () => {
