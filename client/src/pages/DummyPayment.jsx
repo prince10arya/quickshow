@@ -13,7 +13,7 @@ const fmtCvv = (v) => v.replace(/\D/g, '').slice(0, 4);
 const DummyPayment = () => {
   const { bookingId } = useParams();
   const navigate = useNavigate();
-  const { axios, getToken } = useAppContext();
+  const { axios } = useAppContext();
   const currency = import.meta.env.VITE_CURRENCY;
 
   const [booking, setBooking] = useState(null);
@@ -27,9 +27,7 @@ const DummyPayment = () => {
   useEffect(() => {
     (async () => {
       try {
-        const { data } = await axios.get('/api/user/bookings', {
-          headers: { Authorization: `Bearer ${await getToken()}` },
-        });
+        const { data } = await axios.get('/api/user/bookings');
         if (data.success) {
           const found = data.bookings.find((b) => b._id === bookingId);
           setBooking(found ?? null);

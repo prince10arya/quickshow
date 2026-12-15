@@ -9,7 +9,7 @@ import Loading from "../components/Loading";
 import { useAppContext } from "./../context/AppContext";
 import toast from "react-hot-toast";
 const MovieDetails = () => {
-  const { axios, getToken, user, shows, favoriteMovies, fetchFavouriteMovie } =
+  const { axios, user, shows, favoriteMovies, fetchFavouriteMovie } =
     useAppContext();
 
   const { id } = useParams();
@@ -31,11 +31,7 @@ const MovieDetails = () => {
     try {
       if (!user) return toast.error("Please Login");
 
-      const { data } = await axios.post(
-        "/api/user/update-favourite",
-        { movieId: id },
-        { headers: { Authorization: `Bearer ${await getToken()}` } }
-      );
+      const { data } = await axios.post("/api/user/update-favourite", { movieId: id });
       console.log("data in favorites", data);
       if (data.success) {
         await fetchFavouriteMovie();

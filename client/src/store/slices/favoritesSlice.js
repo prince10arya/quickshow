@@ -1,15 +1,10 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { getToken } from './authSlice.js';
 
 export const fetchFavorites = createAsyncThunk('favorites/fetchFavorites', async (_, { rejectWithValue }) => {
   try {
-    const token = await getToken();
-    if (!token) return [];
-    const { data } = await axios.get('/api/user/favourites', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const { data } = await axios.get('/api/user/favourites');
     if (data.success) {
       return data.movies;
     }
@@ -22,13 +17,7 @@ export const fetchFavorites = createAsyncThunk('favorites/fetchFavorites', async
 
 export const toggleFavorite = createAsyncThunk('favorites/toggleFavorite', async (movieId, { dispatch, rejectWithValue }) => {
   try {
-    const token = await getToken();
-    if (!token) throw new Error('Authentication required');
-    const { data } = await axios.post(
-      '/api/user/update-favourite',
-      { movieId },
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+    const { data } = await axios.post('/api/user/update-favourite', { movieId });
     if (data.success) {
       dispatch(fetchFavorites());
       return data.message;

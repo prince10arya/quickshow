@@ -8,16 +8,14 @@ import { dateFormat } from '../lib/dateFormat';
 import { useAppContext } from '../context/AppContext';
 
 const History = () => {
-  const { axios, getToken, user } = useAppContext();
+  const { axios, user } = useAppContext();
   const navigate = useNavigate();
   const [history, setHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchHistory = async () => {
     try {
-      const { data } = await axios.get('/api/user/history', {
-        headers: { Authorization: `Bearer ${await getToken()}` },
-      });
+      const { data } = await axios.get('/api/user/history');
       if (data.success) setHistory(data.history);
     } catch (error) {
       console.error('Error fetching history', error.message);

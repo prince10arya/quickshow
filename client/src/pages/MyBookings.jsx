@@ -61,16 +61,14 @@ const PaymentTimer = ({ expiresAt, createdAt, onExpire }) => {
 
 const MyBookings = () => {
   const currency = import.meta.env.VITE_CURRENCY;
-  const { axios, getToken, user } = useAppContext();
+  const { axios, user } = useAppContext();
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [expiredMap, setExpiredMap] = useState({});
 
   const getMyBookings = async () => {
     try {
-      const { data } = await axios.get("/api/user/bookings", {
-        headers: { Authorization: `Bearer ${await getToken()}` },
-      });
+      const { data } = await axios.get("/api/user/bookings");
       if (data.success) setBookings(data.bookings);
     } catch (error) {
       console.error("Error fetching booking details", error.message);
