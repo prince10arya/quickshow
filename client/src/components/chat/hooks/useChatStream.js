@@ -13,7 +13,7 @@ import {
 } from '../../../store/slices/chatSlice.js';
 
 export const useChatStream = () => {
-  const { axios, getToken, user } = useAppContext();
+  const { axios, user } = useAppContext();
   const dispatch = useDispatch();
 
   const messages = useSelector(selectChatMessages);
@@ -67,10 +67,8 @@ export const useChatStream = () => {
     let isMounted = true;
     const loadConversation = async () => {
       try {
-        const token = await getToken();
         const activeConvId = conversationIdRef.current;
         const { data } = await axios.get('/api/chat/conversation', {
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
           params: activeConvId ? { conversationId: activeConvId } : undefined,
         });
         if (!isMounted) return;
@@ -93,11 +91,7 @@ export const useChatStream = () => {
           }
         } else if (!activeConvId) {
           // Initialize a new conversation ID for this session
-          const newRes = await axios.post(
-            '/api/chat/new',
-            {},
-            token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
-          );
+          const newRes = await axios.post('/api/chat/new', {});
           if (isMounted && newRes.data?.conversationId) {
             setConversationId(newRes.data.conversationId);
           }
@@ -111,7 +105,7 @@ export const useChatStream = () => {
     return () => {
       isMounted = false;
     };
-  }, [axios, getToken, setConversationId, setMessages, user]);
+  }, [axios, setConversationId, setMessages, user]);
 
   const abortStream = useCallback(() => {
     if (abortControllerRef.current) {
@@ -155,25 +149,21 @@ export const useChatStream = () => {
       abortControllerRef.current = controller;
 
       try {
-        const token = await getToken();
         const activeConvId = conversationIdRef.current;
         console.log('[Client:Chat] 🚀 Dispatching message:', {
           message: content.slice(0, 80),
           conversationId: activeConvId,
-          isGuest: !token,
+          isGuest: !user,
         });
 
         const headers = {
           'Content-Type': 'application/json',
         };
-        if (token) {
-          headers.Authorization = `Bearer ${token}`;
-        }
 
         const payload = {
           message: content,
           ...(activeConvId ? { conversationId: activeConvId } : {}),
-          guestHistory: token
+          guestHistory: user
             ? undefined
             : messagesRef.current
                 .slice(-14)
@@ -185,6 +175,7 @@ export const useChatStream = () => {
         const response = await fetch(`${baseUrl}/api/chat/stream`, {
           method: 'POST',
           headers,
+          credentials: 'include', // send the session cookie
           body: JSON.stringify(payload),
           signal: controller.signal,
         });
@@ -395,7 +386,7 @@ export const useChatStream = () => {
         abortControllerRef.current = null;
       }
     },
-    [getToken, loading, setConversationId, setMessages]
+    [user, loading, setConversationId, setMessages]
   );
 
   const startNewChat = useCallback(async () => {
@@ -405,12 +396,7 @@ export const useChatStream = () => {
     setActiveTool(null);
     dispatchAgentEvent({ type: 'RESET' });
     try {
-      const token = await getToken();
-      const { data } = await axios.post(
-        '/api/chat/new',
-        {},
-        token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
-      );
+      const { data } = await axios.post('/api/chat/new', {});
       dispatch(resetChat());
       if (data?.conversationId) {
         setConversationId(data.conversationId);
@@ -418,7 +404,7 @@ export const useChatStream = () => {
     } catch {
       setError('Could not start a new chat.');
     }
-  }, [abortStream, axios, dispatch, getToken, setConversationId]);
+  }, [abortStream, axios, dispatch, setConversationId]);
 
   return {
     messages,

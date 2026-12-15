@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 const AddShow = () => {
   const currency = import.meta.env.VITE_CURRENCY;
 
-  const {axios, getToken, user} = useAppContext()
+  const {axios, user} = useAppContext()
 
   const [nowPlayingMovies, setNowPlayingMovies] = useState([]);
   const [selectedMovies, setSelectedMovies] = useState(null)
@@ -20,9 +20,7 @@ const AddShow = () => {
 
 const fetchNowPlayingMovies = async () => {
   try {
-    const { data } = await axios.get('/api/shows/nowshowing',{
-    headers: {Authorization: `Bearer ${await getToken()}`}
-    })
+    const { data } = await axios.get('/api/shows/nowshowing')
 
     if(data.success && data.movies)
       console.log("data.movies content before setting state:", data.movies);
@@ -75,9 +73,7 @@ const handleSubmit = async () => {
       showPrice: Number(showPrice)
     }
 
-    const { data } = await axios.post("/api/shows/addshow", payload, {headers:
-      {Authorization: `Bearer ${await getToken()}`}
-    });
+    const { data } = await axios.post("/api/shows/addshow", payload);
     if(data.success){
       toast.success(data.message);
       setSelectedMovies(null);

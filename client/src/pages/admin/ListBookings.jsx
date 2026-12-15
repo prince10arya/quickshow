@@ -7,7 +7,7 @@ import { dateFormat } from './../../lib/dateFormat';
 const ListBookings = () => {
   const currency = import.meta.env.VITE_CURRENCY;
 
-  const {axios, getToken, user} = useAppContext()
+  const {axios, user} = useAppContext()
 
 
   const [bookings, setBookings] = useState([]);
@@ -15,9 +15,7 @@ const ListBookings = () => {
 
   const getAllBookings = async () => {
     try {
-      const {data} = await axios.get('api/admin/all-bookings', {
-        headers: {Authorization: `Bearer ${await getToken()}`}
-      })
+      const {data} = await axios.get('api/admin/all-bookings')
       setBookings(data.bookings)
     } catch (error) {
       console.error("error while getting bookings",error.message)

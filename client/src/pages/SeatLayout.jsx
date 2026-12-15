@@ -25,7 +25,7 @@ const SeatLayout = () => {
 
   const navigate = useNavigate();
 
-  const { axios, getToken, user, }  = useAppContext()
+  const { axios, user, }  = useAppContext()
 
 
   const getShow = async () => {
@@ -90,9 +90,7 @@ const SeatLayout = () => {
       if(!user) return toast.error("Login to proceed")
       if(!selectedTime || !selectedSeats.length) return toast.error("Select Time and Data First")
 
-      const {data} = await axios.post('/api/bookings/create', {showId: selectedTime.showId, selectedSeats }, {
-        headers: {Authorization: `Bearer ${await getToken()}`}
-      })
+      const {data} = await axios.post('/api/bookings/create', {showId: selectedTime.showId, selectedSeats })
     if(data.success) {
       window.location.href = data.url;
     }

@@ -13,16 +13,14 @@ import { useAppContext } from './../../context/AppContext';
 const ListShow = () => {
   const currency = import.meta.env.VITE_CURRENCY;
 
-    const {axios, getToken, user} = useAppContext()
+    const {axios, user} = useAppContext()
 
   const [shows, setShows] = useState([])
   const [loading, setLoading] = useState(true)
 
   const getAllShows = async () => {
     try {
-      const { data } = await axios.get("/api/admin/all-shows", {
-        headers: { Authorization: `Bearer ${await getToken()}`}
-      });
+      const { data } = await axios.get("/api/admin/all-shows");
       setShows(data.shows)
       setLoading(false);
     } catch (error) {
