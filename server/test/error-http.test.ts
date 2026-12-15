@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import { after, before, describe, it } from 'node:test';
 
+// Pin the mode: in development the handler adds stack traces to 500 bodies, and a local .env must not decide the result.
+process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL ??= 'postgres://unused:unused@127.0.0.1:1/unused';
 
 const { default: express } = await import('express');

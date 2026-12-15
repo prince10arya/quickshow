@@ -3,6 +3,8 @@ import test from 'node:test';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 
+// Pin the mode: in development the handler adds stack traces to 500 bodies, and a local .env must not decide the result.
+process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL ??= 'postgres://unused:unused@127.0.0.1:1/unused';
 
 const { ApiError } = await import('../src/utils/api-error.js');
