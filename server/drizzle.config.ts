@@ -3,7 +3,7 @@ import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './drizzle/schemas/index.js',
+  schema: './src/db/schema/index.ts',
   out: './drizzle/migrations',
   dbCredentials: {
     // Only needed for db:migrate / db:studio. db:generate works offline.
