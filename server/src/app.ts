@@ -24,13 +24,13 @@ export const createApp = (): Express => {
   app.use('/api/stripe', express.raw({ type: 'application/json' }), stripeWebhookHandler);
 
   app.use(express.json());
-  app.use(cors({ origin: env.CLIENT_URL ?? true, credentials: true }));
+  app.use(cors({ origin: env.CLIENT_ORIGINS.length > 0 ? env.CLIENT_ORIGINS : true, credentials: true }));
   app.use(cookieParser());
 
   app.use('/api/inngest', serve({ client: inngest, functions }));
 
   // Browser-facing routes authenticate with a cookie, so state-changing requests must come from the client origin.
-  const csrf = originGuard(env.CLIENT_URL);
+  const csrf = originGuard(env.CLIENT_ORIGINS);
   app.use('/api/auth', csrf, authRouter);
   app.use('/api/shows', csrf, showsRouter);
   app.use('/api/bookings', csrf, bookingsRouter);

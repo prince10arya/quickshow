@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
+import { parseClientOrigins } from './client-origins.js';
 
 const booleanString = z
   .enum(['true', 'false'])
@@ -10,7 +11,8 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
-    CLIENT_URL: z.string().url().optional(),
+    /** Browser origin(s) allowed to call the API. Comma-separated; trailing slashes and paths are ignored. */
+    CLIENT_URL: z.string().optional(),
 
     // Postgres
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
@@ -50,10 +52,17 @@ const envSchema = z
   })
   .superRefine((value, ctx) => {
     // The origin guard and CORS both need the exact client origin, so production must not guess it.
-    if (value.NODE_ENV === 'production' && !value.CLIENT_URL) {
+    if (value.NODE_ENV === 'production' && !value.CLIENT_URL?.trim()) {
       ctx.addIssue({ code: 'custom', path: ['CLIENT_URL'], message: 'CLIENT_URL is required in production' });
+      return;
     }
-  });
+    try {
+      parseClientOrigins(value.CLIENT_URL);
+    } catch (error) {
+      ctx.addIssue({ code: 'custom', path: ['CLIENT_URL'], message: (error as Error).message });
+    }
+  })
+  .transform((value) => ({ ...value, CLIENT_ORIGINS: parseClientOrigins(value.CLIENT_URL) }));
 
 export type Env = z.infer<typeof envSchema>;
 

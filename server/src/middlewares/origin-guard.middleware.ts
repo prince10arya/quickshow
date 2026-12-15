@@ -19,15 +19,16 @@ const originOf = (value: string): string | null => {
  * A request without `Origin` and `Referer` is not from a browser page (curl, server-to-server) and
  * cannot ride a victim's cookie, so it passes.
  */
-export const originGuard = (allowedOrigin: string | undefined): RequestHandler => {
-  const allowed = allowedOrigin ? originOf(allowedOrigin) : null;
+export const originGuard = (allowedOrigins: readonly string[]): RequestHandler => {
+  const allowed = new Set(allowedOrigins);
 
   return (req, _res, next) => {
-    if (!allowed || SAFE_METHODS.has(req.method)) return next();
+    if (allowed.size === 0 || SAFE_METHODS.has(req.method)) return next();
 
     const source = req.get('origin') ?? req.get('referer');
     if (!source) return next();
-    if (originOf(source) === allowed) return next();
+    const origin = originOf(source);
+    if (origin && allowed.has(origin)) return next();
 
     return next(new ApiError(403, 'Cross-origin request blocked', 'CROSS_ORIGIN_BLOCKED'));
   };

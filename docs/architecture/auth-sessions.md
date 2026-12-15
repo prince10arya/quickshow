@@ -50,7 +50,8 @@ Only the SHA-256 hash of the token is stored. The token is 32 random bytes, so a
 The browser sends the cookie automatically, so state-changing requests must be proven to come from the app. `server/src/middlewares/origin-guard.middleware.ts` runs on all browser-facing routers:
 
 - `GET`, `HEAD`, `OPTIONS` pass.
-- Other methods must carry an `Origin` (or `Referer`) equal to `CLIENT_URL`, otherwise `403 CROSS_ORIGIN_BLOCKED`.
+- Other methods must carry an `Origin` (or `Referer`) that matches a configured client origin, otherwise `403 CROSS_ORIGIN_BLOCKED`.
+- `CLIENT_URL` accepts several comma-separated URLs. Each is reduced to its origin, so a trailing slash or path is harmless. The same list feeds CORS.
 - A request with neither header is not from a browser page and passes.
 - The Stripe webhook (`/api/stripe`) and Inngest (`/api/inngest`) are server-to-server and are not guarded.
 - `CLIENT_URL` is required when `NODE_ENV=production`, so the guard cannot be silently off in production.
