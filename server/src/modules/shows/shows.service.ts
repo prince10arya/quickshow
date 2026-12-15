@@ -22,7 +22,7 @@ export const buildStartTimes = (showsInput: readonly ShowDateInput[]): Date[] =>
     time.map((value) => {
       const startsAt = new Date(`${date}T${value}`);
       if (Number.isNaN(startsAt.getTime())) {
-        throw ApiError.badRequest(`Invalid show date/time: ${date} ${value}`);
+        throw ApiError.of('INVALID_SHOW_TIME', { message: `Invalid show date/time: ${date} ${value}` });
       }
       return startsAt;
     })
@@ -69,7 +69,7 @@ export const createShowsService = (deps: ShowsServiceDeps) => ({
 
   async getMovieShows(movieId: string): Promise<{ movie: MovieResponse; dateTime: ShowTimesByDate }> {
     const movie = await showsRepository.findMovieById(movieId);
-    if (!movie) throw ApiError.notFound('Movie not found');
+    if (!movie) throw ApiError.of('MOVIE_NOT_FOUND');
     const shows = await showsRepository.listUpcomingShowTimes(movieId, deps.now());
     return { movie, dateTime: groupShowTimesByDate(shows) };
   },

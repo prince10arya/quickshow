@@ -49,7 +49,7 @@ export const conversationSummaryRepository = {
     summarizedUntilMessageId: string | null = null,
     executor: DbExecutor = db
   ): Promise<ConversationSummaryRecord> {
-    if (!isUuid(conversationId)) throw ApiError.badRequest('Invalid conversation id');
+    if (!isUuid(conversationId)) throw ApiError.of('INVALID_ID', { message: 'Invalid conversation id' });
     const until = summarizedUntilMessageId && isUuid(summarizedUntilMessageId) ? summarizedUntilMessageId : null;
     const text = stripNul(summary).slice(0, MAX_SUMMARY_CHARS);
     try {
@@ -68,7 +68,7 @@ export const conversationSummaryRepository = {
       `);
       return toRecord(result.rows[0] as SummaryRow);
     } catch (error) {
-      if (hasSqlState(error, '23503')) throw ApiError.notFound('Conversation not found');
+      if (hasSqlState(error, '23503')) throw ApiError.of('CONVERSATION_NOT_FOUND');
       throw error;
     }
   },

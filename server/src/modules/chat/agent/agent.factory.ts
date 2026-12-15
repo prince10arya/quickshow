@@ -72,7 +72,7 @@ const buildNvidiaModel = async (modelName: string): Promise<BuiltModel> => {
   const { ChatOpenAI } = await import('@langchain/openai');
   const apiKey = env.NVIDIA_API_KEY;
   if (!apiKey) {
-    throw new ApiError(503, 'The booking assistant is not configured (missing NVIDIA_API_KEY).', ASSISTANT_UNAVAILABLE_CODE);
+    throw ApiError.of(ASSISTANT_UNAVAILABLE_CODE, { message: 'The booking assistant is not configured (missing NVIDIA_API_KEY).' });
   }
 
   const baseURL = env.NVIDIA_BASE_URL || env.OPENROUTER_BASE_URL || 'https://integrate.api.nvidia.com/v1';

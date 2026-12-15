@@ -5,7 +5,7 @@ import { usersService } from './users.service.js';
 import type { updateFavouriteSchemas } from './users.schema.js';
 
 const requireUserId = (req: Request): string => {
-  if (!req.user) throw ApiError.unauthorized('Authentication required');
+  if (!req.user) throw ApiError.of('UNAUTHORIZED');
   return req.user.sub;
 };
 

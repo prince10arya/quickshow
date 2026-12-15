@@ -78,7 +78,7 @@ const connect = async (): Promise<StructuredToolInterface[]> => {
     cachedClient = null;
     cachedTools = null;
     logger.error(`[Server:MCPClient] Both SSE and STDIO transports failed: ${errorMessage(stdioError)}`);
-    throw ApiError.serviceUnavailable(`MCP tools service is unavailable: ${errorMessage(stdioError)}`);
+    throw ApiError.of('AGENT_TOOLS_UNAVAILABLE', { cause: stdioError, retryAfterSeconds: 10 });
   }
 };
 

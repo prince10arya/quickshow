@@ -55,7 +55,7 @@ export const messageRepository = {
    * @throws ApiError 400 for a malformed conversation id, 404 when the conversation does not exist.
    */
   async createMessage(data: CreateMessageInput, executor: DbExecutor = db): Promise<ChatMessage> {
-    if (!isUuid(data.conversationId)) throw ApiError.badRequest('Invalid conversation id');
+    if (!isUuid(data.conversationId)) throw ApiError.of('INVALID_ID', { message: 'Invalid conversation id' });
     const content = stripNul(data.content ?? '').slice(0, MAX_MESSAGE_CHARS);
     const widgets = Array.isArray(data.widgets) ? data.widgets : [];
     // created_at is the only ordering key, so make it strictly increasing per conversation: clock_timestamp()
@@ -70,7 +70,7 @@ export const messageRepository = {
       `);
       return toMessage(result.rows[0] as MessageRow);
     } catch (error) {
-      if (hasSqlState(error, '23503')) throw ApiError.notFound('Conversation not found');
+      if (hasSqlState(error, '23503')) throw ApiError.of('CONVERSATION_NOT_FOUND');
       throw error;
     }
   },

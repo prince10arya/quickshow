@@ -10,7 +10,7 @@ let client: Stripe | null = null;
 
 /** Lazily built Stripe client. Throws 503 when no secret key is configured. */
 export const getStripe = (): Stripe => {
-  if (!env.STRIPE_SECRET_KEY) throw ApiError.serviceUnavailable('Stripe is not configured');
+  if (!env.STRIPE_SECRET_KEY) throw ApiError.of('PAYMENTS_UNAVAILABLE');
   client ??= new Stripe(env.STRIPE_SECRET_KEY);
   return client;
 };
@@ -34,7 +34,7 @@ export const stripeGateway: PaymentGateway = {
       metadata: { bookingId: input.bookingId, showId: input.showId, reservationId: input.reservationId },
       expires_at: Math.floor(Date.now() / 1000) + Math.max(input.expiresInSeconds, STRIPE_MIN_SESSION_SECONDS),
     });
-    if (!session.url) throw new ApiError(502, 'Stripe did not return a checkout URL', 'PAYMENT_PROVIDER_ERROR');
+    if (!session.url) throw ApiError.of('PAYMENT_PROVIDER_ERROR', { message: 'The payment provider did not return a checkout page.' });
     return { url: session.url };
   },
 };

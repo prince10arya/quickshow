@@ -49,7 +49,7 @@ export const toNewMovie = (details: MovieDetails): NewMovieInput => {
   const title = details.originalTitle ?? details.primaryTitle;
   const releaseDate = details.releaseDate?.slice(0, 10);
   if (!title || !releaseDate || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDate)) {
-    throw new ApiError(502, 'Movie provider returned incomplete data for this movie', 'PROVIDER_BAD_DATA');
+    throw ApiError.of('PROVIDER_BAD_DATA', { message: 'Movie provider returned incomplete data for this movie' });
   }
   return {
     id: details.id,
@@ -69,7 +69,7 @@ export const toNewMovie = (details: MovieDetails): NewMovieInput => {
 
 const providerGet = async <S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> => {
   if (!env.IMDB_API_KEY || !env.HOST) {
-    throw ApiError.serviceUnavailable('Movie provider is not configured');
+    throw ApiError.of('MOVIE_PROVIDER_UNAVAILABLE');
   }
   let payload: unknown;
   try {
@@ -80,12 +80,14 @@ const providerGet = async <S extends z.ZodType>(path: string, schema: S): Promis
     payload = response.data;
   } catch (error) {
     logger.error('[imdb] request failed', error instanceof Error ? error.message : error);
-    throw new ApiError(502, 'Movie provider request failed', 'PROVIDER_ERROR');
+    const code = (error as { code?: unknown }).code;
+    const timedOut = code === 'ECONNABORTED' || code === 'ETIMEDOUT';
+    throw ApiError.of(timedOut ? 'UPSTREAM_TIMEOUT' : 'PROVIDER_ERROR', { cause: error, retryAfterSeconds: timedOut ? 5 : undefined });
   }
   const parsed = schema.safeParse(payload);
   if (!parsed.success) {
     logger.error('[imdb] unexpected response shape', parsed.error.message);
-    throw new ApiError(502, 'Movie provider returned an unexpected response', 'PROVIDER_BAD_DATA');
+    throw ApiError.of('PROVIDER_BAD_DATA');
   }
   return parsed.data;
 };

@@ -41,6 +41,6 @@ export const assertSeatTransition = (
   options: SeatTransitionOptions = {}
 ): void => {
   if (!isValidSeatTransition(from, to, options)) {
-    throw ApiError.conflict(`Invalid seat state transition from ${from} to ${to}${seatId ? ` for seat ${seatId}` : ''}.`);
+    throw ApiError.of('INVALID_STATE_TRANSITION', { message: `Invalid seat state transition from ${from} to ${to}${seatId ? ` for seat ${seatId}` : ''}.` });
   }
 };

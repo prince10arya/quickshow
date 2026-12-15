@@ -161,8 +161,13 @@ test('Idempotency Middleware: same key with another payload gets 422; keys are s
   await first.responded;
 
   const mismatch = makeRes();
-  await idempotencyMiddleware(makeReq('idem_scope', { a: 2 }), mismatch.res, () => assert.fail('must not run'));
-  assert.equal(mismatch.captured.status, 422);
+  let mismatchError: { statusCode?: number; code?: string } | undefined;
+  await idempotencyMiddleware(makeReq('idem_scope', { a: 2 }), mismatch.res, (error?: unknown) => {
+    mismatchError = error as typeof mismatchError;
+  });
+  // The middleware hands the error to the global handler, which sends 422.
+  assert.equal(mismatchError?.statusCode, 422);
+  assert.equal(mismatchError?.code, 'IDEMPOTENCY_CONFLICT');
 
   const otherUser = makeRes();
   const otherReq = makeReq('idem_scope', { a: 1 });

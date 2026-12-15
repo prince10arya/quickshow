@@ -55,7 +55,7 @@ export const agentEventRepository = {
    * @throws ApiError 400 for a malformed conversation id, 404 when the conversation does not exist.
    */
   async createEvent(data: CreateAgentEventInput, executor: DbExecutor = db): Promise<AgentEventRecord> {
-    if (!isUuid(data.conversationId)) throw ApiError.badRequest('Invalid conversation id');
+    if (!isUuid(data.conversationId)) throw ApiError.of('INVALID_ID', { message: 'Invalid conversation id' });
     const messageId = data.messageId && isUuid(data.messageId) ? data.messageId : null;
     try {
       const result = await executor.execute<EventRow>(sql`
@@ -79,7 +79,7 @@ export const agentEventRepository = {
       `);
       return toRecord(result.rows[0] as EventRow);
     } catch (error) {
-      if (hasSqlState(error, '23503')) throw ApiError.notFound('Conversation not found');
+      if (hasSqlState(error, '23503')) throw ApiError.of('CONVERSATION_NOT_FOUND');
       throw error;
     }
   },

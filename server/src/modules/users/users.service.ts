@@ -14,7 +14,7 @@ export interface UsersServiceDeps {
 export const createUsersService = (deps: UsersServiceDeps) => {
   const requireUser = async (userId: string): Promise<void> => {
     const user = await usersRepository.findById(userId);
-    if (!user) throw ApiError.notFound('User not found');
+    if (!user) throw ApiError.of('USER_NOT_FOUND');
   };
 
   return {
@@ -30,7 +30,7 @@ export const createUsersService = (deps: UsersServiceDeps) => {
     /** Adds the movie to the user's favourites, or removes it when it is already there. */
     async toggleFavourite(userId: string, movieId: string): Promise<{ favourited: boolean }> {
       await requireUser(userId);
-      if (!(await userFavoritesRepository.movieExists(movieId))) throw ApiError.notFound('Movie not found');
+      if (!(await userFavoritesRepository.movieExists(movieId))) throw ApiError.of('MOVIE_NOT_FOUND');
 
       return deps.database.transaction(async (tx) => {
         const removed = await userFavoritesRepository.remove(userId, movieId, tx);

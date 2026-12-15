@@ -53,7 +53,7 @@ export const assertSessionTransition = (
 ): void => {
   const check = checkSessionTransition(from, to);
   if (!check.ok) {
-    throw new ApiError(409, `${check.reason}${sessionId ? ` for session ${sessionId}` : ''}.`, 'CONFLICT');
+    throw ApiError.of('INVALID_STATE_TRANSITION', { message: `${check.reason}${sessionId ? ` for session ${sessionId}` : ''}.` });
   }
 };
 

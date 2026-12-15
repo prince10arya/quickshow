@@ -27,11 +27,11 @@ export class ReservationService {
     ttlMs = DEFAULT_HOLD_TTL_MS,
     idempotencyKey = null,
   }: HoldReservationSeatsInput): Promise<ReservationRecord> {
-    if (!userId) throw ApiError.badRequest('User ID is required');
-    if (!showId) throw ApiError.badRequest('Show ID is required');
-    if (!Array.isArray(seatIds) || seatIds.length === 0) throw ApiError.badRequest('At least one seat must be selected');
+    if (!userId) throw ApiError.of('UNAUTHORIZED');
+    if (!showId) throw ApiError.of('VALIDATION_FAILED', { message: 'Show ID is required' });
+    if (!Array.isArray(seatIds) || seatIds.length === 0) throw ApiError.of('VALIDATION_FAILED', { message: 'At least one seat must be selected' });
     if (seatIds.length > MAX_SEATS_PER_BOOKING) {
-      throw ApiError.badRequest(`Cannot reserve more than ${MAX_SEATS_PER_BOOKING} seats per transaction`);
+      throw ApiError.of('SEAT_LIMIT_EXCEEDED', { message: `Cannot reserve more than ${MAX_SEATS_PER_BOOKING} seats per transaction` });
     }
 
     // A retry of the same client request returns the reservation it already created.
@@ -82,9 +82,9 @@ export class ReservationService {
    */
   async getReservation(reservationId: string, requesterId?: string): Promise<ReservationDetail> {
     const reservation = await this.repo.findByIdWithShow(reservationId);
-    if (!reservation) throw ApiError.notFound('Reservation not found');
+    if (!reservation) throw ApiError.of('RESERVATION_NOT_FOUND');
     if (requesterId && reservation.user !== requesterId) {
-      throw ApiError.forbidden('You do not have permission to view this reservation');
+      throw ApiError.of('FORBIDDEN', { message: 'You do not have permission to view this reservation' });
     }
 
     if (reservation.status === 'HELD' && reservation.expiresAt.getTime() <= Date.now()) {
@@ -97,12 +97,12 @@ export class ReservationService {
   /** Cancels a HELD reservation and releases its seats. */
   async cancelReservation(reservationId: string, userId: string): Promise<ReservationRecord> {
     const reservation = await this.repo.findById(reservationId);
-    if (!reservation) throw ApiError.notFound('Reservation not found');
-    if (reservation.user !== userId) throw ApiError.forbidden('You do not have permission to cancel this reservation');
-    if (reservation.status !== 'HELD') throw ApiError.conflict(`Cannot cancel reservation in ${reservation.status} state`);
+    if (!reservation) throw ApiError.of('RESERVATION_NOT_FOUND');
+    if (reservation.user !== userId) throw ApiError.of('FORBIDDEN', { message: 'You do not have permission to cancel this reservation' });
+    if (reservation.status !== 'HELD') throw ApiError.of('INVALID_STATE_TRANSITION', { message: `Cannot cancel reservation in ${reservation.status} state` });
 
     const cancelled = await this.repo.transitionFromHeld(reservationId, 'CANCELLED');
-    if (!cancelled) throw ApiError.conflict('Reservation is no longer held');
+    if (!cancelled) throw ApiError.of('RESERVATION_NOT_HELD');
 
     await this.inventory.releaseHeldSeats({
       showId: cancelled.show,

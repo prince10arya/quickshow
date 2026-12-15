@@ -19,7 +19,7 @@ export const calculateCostUsd = (inputTokens: number, outputTokens: number): num
   (outputTokens / 1_000_000) * CHAT_CONFIG.OUTPUT_USD_PER_MILLION;
 
 const budgetExceeded = (): ApiError =>
-  new ApiError(429, 'The assistant has reached its monthly usage limit.', BUDGET_EXCEEDED_CODE);
+  ApiError.of(BUDGET_EXCEEDED_CODE);
 
 /**
  * Reserves the per-request budget (REQUEST_RESERVE_USD) atomically against the monthly cap.

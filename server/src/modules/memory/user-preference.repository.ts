@@ -59,7 +59,7 @@ export const userPreferenceRepository = {
   async upsertPreference(input: UpsertPreferenceInput, executor: DbExecutor = db): Promise<UserPreference | null> {
     if (!input.userId || !input.key) return null;
     const parsed = upsertPreferenceSchema.safeParse(input);
-    if (!parsed.success) throw ApiError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid preference');
+    if (!parsed.success) throw ApiError.of('VALIDATION_FAILED', { message: parsed.error.issues[0]?.message ?? 'Invalid preference' });
     const p = parsed.data;
 
     const result = await executor.execute<PreferenceRow>(sql`

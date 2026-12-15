@@ -30,6 +30,6 @@ export const originGuard = (allowedOrigins: readonly string[]): RequestHandler =
     const origin = originOf(source);
     if (origin && allowed.has(origin)) return next();
 
-    return next(new ApiError(403, 'Cross-origin request blocked', 'CROSS_ORIGIN_BLOCKED'));
+    return next(ApiError.of('CROSS_ORIGIN_BLOCKED'));
   };
 };

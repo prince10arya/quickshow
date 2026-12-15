@@ -41,7 +41,7 @@ export const authController = {
   },
 
   async me(req: Request, res: Response) {
-    if (!req.user) throw ApiError.unauthorized('Authentication required');
+    if (!req.user) throw ApiError.of('UNAUTHORIZED');
     const user = await authService.getProfile(req.user.sub);
     res.json({ success: true, user });
   },

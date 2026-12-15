@@ -39,10 +39,10 @@ export class BookingService {
     reservationId = null,
     origin = DEFAULT_ORIGIN,
   }: CreateBookingInput): Promise<CreateBookingResult> {
-    if (!userId) throw ApiError.badRequest('User ID is required');
-    if (!showId) throw ApiError.badRequest('Show ID is required');
+    if (!userId) throw ApiError.of('UNAUTHORIZED');
+    if (!showId) throw ApiError.of('VALIDATION_FAILED', { message: 'Show ID is required' });
     if (!Array.isArray(selectedSeats) || selectedSeats.length === 0) {
-      throw ApiError.badRequest('At least one seat must be selected');
+      throw ApiError.of('VALIDATION_FAILED', { message: 'At least one seat must be selected' });
     }
 
     const show = await this.inventory.getShowOrThrow(showId);
@@ -117,7 +117,7 @@ export class BookingService {
     try {
       outcome = await db.transaction(async (tx) => {
         const booking = await this.repo.findByIdForUpdate(bookingId, tx);
-        if (!booking) throw ApiError.notFound(`Booking not found with ID ${bookingId}`);
+        if (!booking) throw ApiError.of('BOOKING_NOT_FOUND', { message: `Booking not found with ID ${bookingId}` });
         if (booking.status === 'CONFIRMED') return { booking, alreadyConfirmed: true };
 
         // PENDING means the payment link was not stored yet: walk both legal steps.
@@ -138,7 +138,7 @@ export class BookingService {
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw ApiError.conflict('One or more of these seats were already booked by someone else.');
+        throw ApiError.of('SEAT_ALREADY_BOOKED');
       }
       throw error;
     }
@@ -223,15 +223,12 @@ export class BookingService {
       if (error instanceof ApiError && error.statusCode === 404) return null;
       throw error;
     });
-    const coversSeats = reservation !== null && seatIds.every((seatId) => reservation.seatIds.includes(seatId));
-    if (
-      !reservation ||
-      reservation.status !== 'HELD' ||
-      reservation.user !== userId ||
-      reservation.show._id !== showId ||
-      !coversSeats
-    ) {
-      throw ApiError.conflict('Reservation hold has expired or is invalid. Please select seats again.');
+    // Expired holds are swept away, so "missing" and "expired" mean the same thing to the user.
+    if (!reservation || reservation.status === 'EXPIRED') throw ApiError.of('RESERVATION_EXPIRED');
+    if (reservation.status !== 'HELD') throw ApiError.of('RESERVATION_NOT_HELD');
+    const coversSeats = seatIds.every((seatId) => reservation.seatIds.includes(seatId));
+    if (reservation.user !== userId || reservation.show._id !== showId || !coversSeats) {
+      throw ApiError.of('RESERVATION_MISMATCH');
     }
     return reservation._id;
   }

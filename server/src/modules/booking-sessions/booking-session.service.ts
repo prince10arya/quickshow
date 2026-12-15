@@ -130,7 +130,7 @@ export class BookingSessionService {
     expectedVersion?: number
   ): Promise<BookingSession> {
     const current = await this.repo.findById(sessionId);
-    if (!current) throw ApiError.notFound(`Booking session ${sessionId} not found`);
+    if (!current) throw ApiError.of('BOOKING_SESSION_NOT_FOUND', { message: `Booking session ${sessionId} not found` });
 
     const versionToUse = typeof expectedVersion === 'number' ? expectedVersion : current.version;
     const sanitized = applyCascadeInvalidations(current, updates);
@@ -168,7 +168,7 @@ export class BookingSessionService {
   /** Marks the session cancelled (e.g. user abandoned the flow). */
   async cancelSession(sessionId: string): Promise<BookingSession> {
     const session = await this.repo.terminateSession(sessionId, BOOKING_SESSION_STATUS.CANCELLED);
-    if (!session) throw ApiError.notFound(`Booking session ${sessionId} not found`);
+    if (!session) throw ApiError.of('BOOKING_SESSION_NOT_FOUND', { message: `Booking session ${sessionId} not found` });
     return session;
   }
 

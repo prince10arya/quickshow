@@ -42,7 +42,7 @@ export const validate = (schemas: RouteSchemas): RequestHandler => {
       }
     }
 
-    if (problems.length > 0) return next(ApiError.badRequest('Validation failed', problems));
+    if (problems.length > 0) return next(ApiError.of('VALIDATION_FAILED', { details: problems }));
 
     req.validated = parsed;
     return next();

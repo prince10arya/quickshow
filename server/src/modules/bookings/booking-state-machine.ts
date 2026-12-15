@@ -44,8 +44,8 @@ export const isValidBookingTransition = (from: BookingStatus, to: BookingStatus)
 
 export const assertBookingTransition = (from: BookingStatus, to: BookingStatus, bookingId = ''): void => {
   if (!isValidBookingTransition(from, to)) {
-    throw ApiError.conflict(
-      `Invalid booking state transition from ${from} to ${to}${bookingId ? ` on booking ${bookingId}` : ''}.`
-    );
+    throw ApiError.of('INVALID_STATE_TRANSITION', {
+      message: `Invalid booking state transition from ${from} to ${to}${bookingId ? ` on booking ${bookingId}` : ''}.`,
+    });
   }
 };

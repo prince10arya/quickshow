@@ -102,9 +102,9 @@ export const bookingSessionRepository = {
    * @throws ApiError 400 for malformed ids, 404 when the conversation does not exist.
    */
   async create(data: CreateBookingSessionInput, executor: DbExecutor = db): Promise<BookingSession> {
-    if (!isUuid(data.conversationId)) throw ApiError.badRequest('Invalid conversation id');
+    if (!isUuid(data.conversationId)) throw ApiError.of('INVALID_ID', { message: 'Invalid conversation id' });
     const userId = data.userId ?? null;
-    if (userId !== null && !isUuid(userId)) throw ApiError.badRequest('Invalid user id');
+    if (userId !== null && !isUuid(userId)) throw ApiError.of('INVALID_ID', { message: 'Invalid user id' });
     const expiresAt = data.expiresAt === undefined ? new Date(Date.now() + BOOKING_SESSION_TTL_MS) : data.expiresAt;
     const selectedSeats = [...(data.selectedSeats ?? [])];
     try {
@@ -124,7 +124,7 @@ export const bookingSessionRepository = {
       `);
       return toSession(result.rows[0] as SessionRow);
     } catch (error) {
-      if (hasSqlState(error, '23503')) throw ApiError.notFound('Conversation not found');
+      if (hasSqlState(error, '23503')) throw ApiError.of('CONVERSATION_NOT_FOUND');
       throw error;
     }
   },
@@ -139,7 +139,7 @@ export const bookingSessionRepository = {
     updates: BookingSessionUpdates,
     executor: DbExecutor = db
   ): Promise<BookingSession> {
-    if (!isUuid(sessionId)) throw ApiError.notFound(`Booking session ${sessionId} not found.`);
+    if (!isUuid(sessionId)) throw ApiError.of('BOOKING_SESSION_NOT_FOUND', { message: `Booking session ${sessionId} not found.` });
 
     const assignments: SQL[] = [sql`version = version + 1`, sql`updated_at = now()`];
     if (updates.movieId !== undefined) assignments.push(sql`movie_id = ${movieRef(updates.movieId)}`);
@@ -165,10 +165,10 @@ export const bookingSessionRepository = {
     if (row) return toSession(row);
 
     const current = await bookingSessionRepository.findById(sessionId, executor);
-    if (!current) throw ApiError.notFound(`Booking session ${sessionId} not found.`);
-    throw ApiError.conflict(
-      `Optimistic concurrency conflict on booking session ${sessionId}. Expected version ${expectedVersion}, but found version ${current.version}.`
-    );
+    if (!current) throw ApiError.of('BOOKING_SESSION_NOT_FOUND', { message: `Booking session ${sessionId} not found.` });
+    throw ApiError.of('BOOKING_SESSION_CONFLICT', {
+      message: `Optimistic concurrency conflict on booking session ${sessionId}. Expected version ${expectedVersion}, but found version ${current.version}.`,
+    });
   },
 
   /** Forces a session to `cancelled` (default) or `expired`, bumping the version. Null when not found. */

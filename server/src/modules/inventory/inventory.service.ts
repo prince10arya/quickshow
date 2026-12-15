@@ -20,7 +20,7 @@ export class InventoryService {
   /** Show facts (price, movie title). Throws 404 when the show does not exist. */
   async getShowOrThrow(showId: string): Promise<ShowPricing> {
     const show = await this.repo.findShow(showId);
-    if (!show) throw ApiError.notFound(`Show not found with ID ${showId}`);
+    if (!show) throw ApiError.of('SHOW_NOT_FOUND', { message: `Show not found with ID ${showId}` });
     return show;
   }
 
@@ -66,14 +66,14 @@ export class InventoryService {
 
     const durable = new Set(await this.repo.listOccupiedSeatIds(showId));
     for (const seatId of seatIds) {
-      if (durable.has(seatId)) throw ApiError.conflict(`Seat ${seatId} is already booked.`);
+      if (durable.has(seatId)) throw ApiError.of('SEAT_ALREADY_BOOKED', { message: `Seat ${seatId} is already booked.` });
     }
 
     const result = await this.holds.holdSeatsAtomic(showId, seatIds, reservationId, userId, ttlMs);
     if (!result.success) {
-      throw ApiError.conflict(
-        `Seat ${result.conflictedSeat} is currently held by another customer. Please select another seat.`
-      );
+      throw ApiError.of('SEAT_UNAVAILABLE', {
+        message: `Seat ${result.conflictedSeat} is currently held by another customer. Please select another seat.`,
+      });
     }
 
     return { success: true, heldSeats: result.heldSeats, expiresAt: new Date(Date.now() + ttlMs) };

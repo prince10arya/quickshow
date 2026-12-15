@@ -58,7 +58,7 @@ export const memoryRepository = {
   /** Create a memory record strictly tied to userId. */
   async create(data: CreateMemoryInput, executor: DbExecutor = db): Promise<Memory> {
     const parsed = createMemorySchema.safeParse(data);
-    if (!parsed.success) throw ApiError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid memory');
+    if (!parsed.success) throw ApiError.of('VALIDATION_FAILED', { message: parsed.error.issues[0]?.message ?? 'Invalid memory' });
     const m = parsed.data;
 
     const result = await executor.execute<MemoryRow>(sql`
@@ -81,7 +81,7 @@ export const memoryRepository = {
    */
   async upsertByContent(data: CreateMemoryInput, executor: DbExecutor = db): Promise<Memory> {
     const parsed = createMemorySchema.safeParse(data);
-    if (!parsed.success) throw ApiError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid memory');
+    if (!parsed.success) throw ApiError.of('VALIDATION_FAILED', { message: parsed.error.issues[0]?.message ?? 'Invalid memory' });
     const m = parsed.data;
 
     const updated = await executor.execute<MemoryRow>(sql`
@@ -120,7 +120,7 @@ export const memoryRepository = {
   ): Promise<Memory | null> {
     if (!memoryId || !userId) return null;
     const parsed = updateMemorySchema.safeParse(patch);
-    if (!parsed.success) throw ApiError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid memory update');
+    if (!parsed.success) throw ApiError.of('VALIDATION_FAILED', { message: parsed.error.issues[0]?.message ?? 'Invalid memory update' });
     const p = parsed.data;
 
     const result = await executor.execute<MemoryRow>(sql`

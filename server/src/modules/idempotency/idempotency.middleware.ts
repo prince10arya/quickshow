@@ -1,3 +1,4 @@
+import { ApiError } from '../../utils/api-error.js';
 import type { Request, RequestHandler, Response } from 'express';
 import { logger } from '../../config/logger.js';
 import { idempotencyService } from './idempotency.service.js';
@@ -29,19 +30,9 @@ export const idempotencyMiddleware: RequestHandler = async (req, res, next) => {
       res.status(acquisition.record.responseStatus ?? 200).json(acquisition.record.responseBody);
       return;
     case 'IN_PROGRESS':
-      res.status(409).json({
-        success: false,
-        code: 'IDEMPOTENCY_IN_PROGRESS',
-        message: 'A request with this Idempotency-Key is currently being processed. Please retry shortly.',
-      });
-      return;
+      return next(ApiError.of('IDEMPOTENCY_IN_PROGRESS', { retryAfterSeconds: 2 }));
     case 'HASH_MISMATCH':
-      res.status(422).json({
-        success: false,
-        code: 'IDEMPOTENCY_CONFLICT',
-        message: 'Idempotency-Key was already used with a different request payload or endpoint.',
-      });
-      return;
+      return next(ApiError.of('IDEMPOTENCY_CONFLICT'));
     case 'NEW':
       break;
   }

@@ -40,7 +40,7 @@ const ownerClause = (userId: string | null) =>
 export const conversationRepository = {
   async create(input: CreateConversationInput = {}, executor: DbExecutor = db): Promise<ConversationRecord> {
     const userId = input.userId ?? null;
-    if (userId !== null && !isUuid(userId)) throw ApiError.badRequest('Invalid user id');
+    if (userId !== null && !isUuid(userId)) throw ApiError.of('INVALID_ID', { message: 'Invalid user id' });
     const result = await executor.execute<ConversationRow>(sql`
       INSERT INTO conversations (user_id, is_active)
       VALUES (${userId}::uuid, ${input.isActive ?? true})

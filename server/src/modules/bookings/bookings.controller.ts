@@ -12,7 +12,7 @@ const DEFAULT_CLIENT_URL = 'http://localhost:5173';
 /** POST /api/bookings/create */
 export const createBooking = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.sub;
-  if (!userId) throw ApiError.unauthorized('Authentication required');
+  if (!userId) throw ApiError.of('UNAUTHORIZED');
 
   const { body } = getValidated<typeof createBookingSchemas>(req);
   const result = await bookingService.createBooking({
@@ -27,7 +27,7 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
 
 /** GET /api/bookings/confirm-dummy/:bookingId: confirms a dummy payment and redirects to the client. */
 export const confirmDummyPayment = asyncHandler(async (req: Request, res: Response) => {
-  if (!env.DUMMY_PAYMENT) throw new ApiError(403, 'Dummy payments are disabled.', 'FORBIDDEN');
+  if (!env.DUMMY_PAYMENT) throw ApiError.of('DUMMY_PAYMENTS_DISABLED');
 
   const { params } = getValidated<typeof confirmDummySchemas>(req);
   await bookingService.confirmBooking(params.bookingId, { provider: 'dummy' });

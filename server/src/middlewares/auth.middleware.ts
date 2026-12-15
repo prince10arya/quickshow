@@ -25,14 +25,14 @@ const attachSession: RequestHandler = asyncHandler(async (req, res, next) => {
 export const protect: RequestHandler = (req, res, next) =>
   attachSession(req, res, (error?: unknown) => {
     if (error) return next(error);
-    return req.user ? next() : next(ApiError.unauthorized('Authentication required'));
+    return req.user ? next() : next(ApiError.of('UNAUTHORIZED'));
   });
 
 /** Attaches `req.user` when a valid session cookie is present, and lets guests through. */
 export const optionalProtect: RequestHandler = attachSession;
 
 const requireAdmin: RequestHandler = (req, _res, next) => {
-  if (req.user?.role !== 'admin') return next(ApiError.forbidden('Admin access required'));
+  if (req.user?.role !== 'admin') return next(ApiError.of('ADMIN_REQUIRED'));
   return next();
 };
 

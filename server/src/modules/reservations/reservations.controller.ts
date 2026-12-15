@@ -7,7 +7,7 @@ import { reservationService } from './reservations.service.js';
 
 const requireUserId = (req: Request): string => {
   const userId = req.user?.sub;
-  if (!userId) throw ApiError.unauthorized('Authentication required');
+  if (!userId) throw ApiError.of('UNAUTHORIZED');
   return userId;
 };
 
