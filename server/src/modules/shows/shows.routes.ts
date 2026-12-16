@@ -10,4 +10,5 @@ export const showsRouter = Router();
 showsRouter.get('/nowshowing', protectAdmin, asyncHandler(showsController.nowPlaying));
 showsRouter.post('/addshow', protectAdmin, validate(addShowSchemas), asyncHandler(showsController.addShow));
 showsRouter.get('/all', asyncHandler(showsController.listMovies));
+showsRouter.get('/catalog', asyncHandler(showsController.catalog));
 showsRouter.get('/:movieId', validate(getShowSchemas), asyncHandler(showsController.getShow));

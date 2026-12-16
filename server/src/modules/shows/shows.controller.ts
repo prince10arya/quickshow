@@ -20,6 +20,11 @@ export const showsController = {
     res.status(200).json({ success: true, show });
   },
 
+  async catalog(_req: Request, res: Response) {
+    const movies = await showsService.getCatalog();
+    res.status(200).json({ success: true, movies });
+  },
+
   async getShow(req: Request, res: Response) {
     const { params } = getValidated<typeof getShowSchemas>(req);
     const { movie, dateTime } = await showsService.getMovieShows(params.movieId);

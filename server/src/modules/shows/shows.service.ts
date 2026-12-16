@@ -10,6 +10,8 @@ import type {
   ShowTimesByDate,
 } from './shows.types.js';
 
+const CATALOG_LIMIT = 60;
+
 export interface ShowsServiceDeps {
   imdb: ImdbClient;
   database: Database;
@@ -81,6 +83,11 @@ export const createShowsService = (deps: ShowsServiceDeps) => ({
 
   getUpcomingMovies(): Promise<MovieResponse[]> {
     return showsRepository.listMoviesWithUpcomingShows(deps.now());
+  },
+
+  /** All stored movies for public showcases (login hero), not only those with upcoming shows. */
+  getCatalog(): Promise<MovieResponse[]> {
+    return showsRepository.listAllMovies(CATALOG_LIMIT);
   },
 
   async getMovieShows(movieId: string): Promise<{ movie: MovieResponse; dateTime: ShowTimesByDate }> {

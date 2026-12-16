@@ -116,6 +116,18 @@ export const showsRepository = {
     return result.rows.map((row) => toMovieResponse(row.movie));
   },
 
+  /** Every stored movie that has a description, newest release first, whether or not it has a show. */
+  async listAllMovies(limit: number, executor: DbExecutor = db): Promise<MovieResponse[]> {
+    const result = await executor.execute<MovieRow>(sql`
+      SELECT ${movieJsonSql('m')} AS movie
+      FROM movies m
+      WHERE m.overview <> ''
+      ORDER BY m.release_date DESC, m.id ASC
+      LIMIT ${limit}
+    `);
+    return result.rows.map((row) => toMovieResponse(row.movie));
+  },
+
   async listUpcomingShowTimes(movieId: string, now: Date, executor: DbExecutor = db): Promise<UpcomingShowTime[]> {
     const result = await executor.execute<{ showId: string; startsAt: string | Date }>(sql`
       SELECT id AS "showId", starts_at AS "startsAt"
