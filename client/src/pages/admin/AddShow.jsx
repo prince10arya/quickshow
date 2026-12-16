@@ -1,38 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { CheckCircle, Circle, FilmSlate, Star, X } from '@phosphor-icons/react';
+import { CheckCircle, Circle, FilmSlate, Star } from '@phosphor-icons/react';
 import Title from '../../components/admin/Title';
 import Poster from '../../components/admin/Poster';
 import { SearchInput } from '../../components/admin/TableBits';
+import ShowtimePicker from '../../components/admin/ShowtimePicker';
 import { EmptyState, ErrorState, Panel, Skeleton } from '../../components/admin/ui';
 import useAdminResource from '../../components/admin/useAdminResource';
 import { SEATS_PER_SHOW, formatMoney } from '../../lib/adminAnalytics';
 import { kConverter } from '../../lib/kConverter';
+import { todayKey } from '../../lib/showtimeDates';
 import { useAppContext } from '../../context/AppContext';
 
-const pad = (n) => String(n).padStart(2, '0');
-const nowLocalInput = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
-const formatDay = (date) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-
-const formatTime = (time) => {
-  const [h, m] = time.split(':').map(Number);
-  return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-};
-
-const fieldClass =
-  'h-11 rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-500 focus:border-primary/60';
-
-const StepLabel = ({ n, children, htmlFor }) => (
-  <label htmlFor={htmlFor} className="mb-3 flex items-center gap-2.5 text-sm font-semibold text-zinc-100">
+const StepLabel = ({ n, children }) => (
+  <h2 className="mb-3 flex items-center gap-2.5 text-sm font-semibold text-zinc-100">
     <span className="grid h-5 w-5 place-items-center rounded-full bg-white/10 text-[11px] tabular-nums text-zinc-300" aria-hidden="true">{n}</span>
     {children}
-  </label>
+  </h2>
 );
 
 const MovieGridSkeleton = () => (
@@ -50,9 +35,7 @@ const AddShow = () => {
   const priceRef = useRef(null);
   const [query, setQuery] = useState('');
   const [price, setPrice] = useState('');
-  const [dateTimeInput, setDateTimeInput] = useState('');
   const [selection, setSelection] = useState({}); // { 'YYYY-MM-DD': ['HH:mm', ...] }
-  const [inputError, setInputError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   // The price field appears on the chosen card; move focus there so the next step is one keystroke away.
@@ -79,12 +62,13 @@ const AddShow = () => {
   ];
   const ready = checklist.every((c) => c.done);
 
-  const addTime = () => {
-    const [date, time] = dateTimeInput.split('T');
-    if (!date || !time) return setInputError('Pick a date and time first.');
-    if (new Date(dateTimeInput) < new Date()) return setInputError('That time has already passed.');
-    if (selection[date]?.includes(time)) return setInputError('That showtime is already in the list.');
-    setInputError('');
+  // First bookable day: today, or the movie's release day when that is later (both plain YYYY-MM-DD).
+  const releaseDay = selected?.releaseDate?.slice(0, 10) ?? '';
+  const today = todayKey();
+  const minDay = releaseDay > today ? releaseDay : today;
+
+  const addTime = (date, time) => {
+    if (selection[date]?.includes(time)) return;
     setSelection((prev) => ({ ...prev, [date]: [...(prev[date] ?? []), time].sort() }));
   };
 
@@ -112,7 +96,6 @@ const AddShow = () => {
         toast.success(res.message || 'Shows added.');
         setSelectedId(null);
         setSelection({});
-        setDateTimeInput('');
         setPrice('');
       } else {
         toast.error(res.message || 'Could not add the shows.');
@@ -241,48 +224,8 @@ const AddShow = () => {
             </Panel>
 
             <Panel className="@container order-1 lg:order-2">
-              <StepLabel n={2} htmlFor="date-time">Showtimes</StepLabel>
-              <div className="flex flex-col gap-2 @sm:flex-row">
-                <input
-                  id="date-time"
-                  type="datetime-local"
-                  min={nowLocalInput()}
-                  value={dateTimeInput}
-                  onChange={(e) => { setDateTimeInput(e.target.value); setInputError(''); }}
-                  aria-describedby={inputError ? 'time-error' : undefined}
-                  aria-invalid={Boolean(inputError)}
-                  className={`${fieldClass} w-full min-w-0 @sm:flex-1`}
-                />
-                <button type="button" onClick={addTime} className="btn-ghost h-11 shrink-0 px-5 text-sm">Add time</button>
-              </div>
-              {inputError && <p id="time-error" role="alert" className="mt-2 text-xs text-red-300">{inputError}</p>}
-
-              {dates.length === 0 ? (
-                <p className="mt-4 text-xs text-zinc-500">No showtimes yet. Added times are grouped by day here.</p>
-              ) : (
-                <ul className="mt-5 space-y-4">
-                  {dates.map((date) => (
-                    <li key={date}>
-                      <p className="text-sm font-medium text-zinc-200">{formatDay(date)}</p>
-                      <ul className="mt-2 flex flex-wrap gap-2">
-                        {selection[date].map((time) => (
-                          <li key={time} className="inline-flex items-center gap-1 rounded-lg bg-white/5 py-1 pl-3 pr-1 text-sm tabular-nums text-zinc-100 ring-1 ring-inset ring-white/10">
-                            {formatTime(time)}
-                            <button
-                              type="button"
-                              onClick={() => removeTime(date, time)}
-                              aria-label={`Remove ${formatTime(time)} on ${formatDay(date)}`}
-                              className="grid h-7 w-7 cursor-pointer place-items-center rounded-md text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-100"
-                            >
-                              <X size={14} aria-hidden="true" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <StepLabel n={2}>Pick days and showtimes</StepLabel>
+              <ShowtimePicker selection={selection} minDay={minDay} onAdd={addTime} onRemove={removeTime} />
             </Panel>
           </aside>
         </div>
