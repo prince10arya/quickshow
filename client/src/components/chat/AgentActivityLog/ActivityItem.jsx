@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { AlertCircle, Check, ChevronDown, ChevronRight, Clock, Loader2 } from 'lucide-react';
+import { WarningCircle as AlertCircle, Check, CaretDown as ChevronDown, CaretRight as ChevronRight, Clock, CircleNotch as Loader2 } from '@phosphor-icons/react';
 import { getToolMetadata } from '../agent/toolMetadata.js';
 
 /**

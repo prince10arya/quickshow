@@ -1,4 +1,4 @@
-import { Film, Search, Sparkles, Ticket, Users, CheckCircle2 } from 'lucide-react';
+import { FilmSlate as Film, MagnifyingGlass as Search, Sparkle as Sparkles, Ticket, Users, CheckCircle as CheckCircle2 } from '@phosphor-icons/react';
 
 /**
  * Single source of truth mapping all QuickShow MCP tools to:

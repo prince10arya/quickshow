@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { LockIcon, CreditCardIcon, CheckCircleIcon, FilmIcon, CalendarIcon, TicketIcon } from 'lucide-react';
+import { Lock as LockIcon, CreditCard as CreditCardIcon, CheckCircle as CheckCircleIcon, FilmSlate as FilmIcon, CalendarBlank as CalendarIcon, Ticket as TicketIcon } from '@phosphor-icons/react';
 import { useAppContext } from '../context/AppContext';
 import { dateFormat } from '../lib/dateFormat';
 import timeFormat from '../lib/timeFormat';

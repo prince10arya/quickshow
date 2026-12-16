@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cookie, ShieldCheck, SlidersHorizontal, Check, X, Lock, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { Cookie, ShieldCheck, SlidersHorizontal, Check, X, Lock, Sparkle as Sparkles, CaretDown as ChevronDown, CaretUp as ChevronUp } from '@phosphor-icons/react';
 import toast from 'react-hot-toast';
 import {
   getStoredCookiePreferences,

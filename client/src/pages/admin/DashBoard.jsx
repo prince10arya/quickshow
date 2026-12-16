@@ -1,10 +1,4 @@
-import {
-  ChartLineIcon,
-  CircleDollarSignIcon,
-  PlayCircleIcon,
-  UsersIcon,
-  StarIcon
-} from "lucide-react";
+import { ChartLine as ChartLineIcon, CurrencyCircleDollar as CircleDollarSignIcon, PlayCircle as PlayCircleIcon, Users as UsersIcon, Star as StarIcon } from '@phosphor-icons/react';
 import { toast } from 'react-hot-toast';
 import { useEffect, useState } from "react";
 import Loading from "../../components/Loading";
@@ -107,7 +101,7 @@ const DashBoard = () => {
                 {currency} {show.showPrice}
               </p>
               <p className=" flex items-center gap-1 text-sm text-gray-400 mt-1 pr-1">
-                <StarIcon className=" w-4 h-4 text-primary fill-primary" />
+                <StarIcon weight="fill" className="w-4 h-4 text-primary" />
                 {show.movie.vote_average.toFixed(1)}
               </p>
             </div>

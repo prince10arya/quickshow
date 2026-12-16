@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
+import { CaretDown as ChevronDown, CaretUp as ChevronUp, Stack as Layers } from '@phosphor-icons/react';
 import ActivityItem from './ActivityItem.jsx';
 
 /**

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Title from '../../components/admin/Title'
 import Loading from '../../components/Loading';
-import { CheckIcon, DeleteIcon, StarIcon } from 'lucide-react';
+import { Check as CheckIcon, Backspace as DeleteIcon, Star as StarIcon } from '@phosphor-icons/react';
 import { kConverter } from '../../lib/kConverter';
 import { useAppContext } from '../../context/AppContext';
 import toast from 'react-hot-toast';
@@ -119,7 +119,7 @@ const handleSubmit = async () => {
                   />
                   <div className=" text-sm flex items-center justify-between p-2 bg-black/70 w-full absolute bottom-0 left-0">
                     <p className=" flex items-center gap-1 text-gray-400">
-                      <StarIcon className=" w-4 h-4 text-primary fill-primary" />
+                      <StarIcon weight="fill" className="w-4 h-4 text-primary" />
                       {(movie.averageRating || 0).toFixed(1)}
                     </p>
                     <p className=" text-gray-300">
@@ -132,7 +132,7 @@ const handleSubmit = async () => {
                     <div className="relative top-2 left-2 flex items-center justify-center bg-primary h-6 w-6 rounded">
                       <CheckIcon
                         className=" w-4 h-4 text-white"
-                        strokeWidth={2.5}
+                        weight="bold"
                       />
                     </div>
                   </div>

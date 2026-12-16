@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { assets } from '../assets/assets';
-import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Eye, EyeSlash as EyeOff, WarningCircle as AlertCircle } from '@phosphor-icons/react';
 import toast from 'react-hot-toast';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

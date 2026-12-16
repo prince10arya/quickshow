@@ -1,5 +1,5 @@
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Loader2, Sparkles } from 'lucide-react';
+import { WarningCircle as AlertCircle, CheckCircle as CheckCircle2, CircleNotch as Loader2, Sparkle as Sparkles } from '@phosphor-icons/react';
 
 /**
  * @param {{

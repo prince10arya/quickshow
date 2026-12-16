@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CalendarIcon, ClockIcon, TicketIcon, StarIcon, FilmIcon } from 'lucide-react';
+import { CalendarBlank as CalendarIcon, Clock as ClockIcon, Ticket as TicketIcon, Star as StarIcon, FilmSlate as FilmIcon } from '@phosphor-icons/react';
 import BlurCircle from '../components/BlurCircle';
 import Loading from '../components/Loading';
 import timeFormat from '../lib/timeFormat';
@@ -100,7 +100,7 @@ const History = () => {
                       )}
                       {movie.vote_average && (
                         <span className="flex items-center gap-1 text-yellow-400">
-                          <StarIcon className="w-3 h-3 fill-current" />
+                          <StarIcon weight="fill" className="w-3 h-3" />
                           {movie.vote_average.toFixed(1)}
                         </span>
                       )}

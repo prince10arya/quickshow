@@ -5,7 +5,7 @@ import timeFormat from "./../lib/timeFormat";
 import { dateFormat } from "../lib/dateFormat";
 import { useAppContext } from "../context/AppContext";
 import { Link } from "react-router-dom";
-import { Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { Clock, CheckCircle as CheckCircle2, WarningCircle as AlertCircle } from '@phosphor-icons/react';
 
 /** Countdown timer component for pending bookings */
 const PaymentTimer = ({ expiresAt, createdAt, onExpire }) => {
