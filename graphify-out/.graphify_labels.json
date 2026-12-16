@@ -89,10 +89,8 @@
   "87": "QuickShow — Production Observability & Telemetry",
   "88": "QuickShow — Reservation & Seat Hold Lifecycle",
   "89": "QuickShow — Target Modular Monolith Architecture",
-  "90": "EventBus",
   "91": "chat-architecture.test.ts",
   "92": "QuickShow — Caching Strategy",
-  "93": "SeatLayout.jsx",
   "94": "AddShow.jsx",
   "95": "utils.test.ts",
   "96": "CLAUDE.md",
@@ -171,7 +169,8 @@
   "169": "load",
   "170": "stream-events.ts",
   "171": "shows.test.ts",
-  "172": "date.utils.ts",
   "173": "seat.utils.ts",
-  "174": "error-http.test.ts"
+  "174": "error-http.test.ts",
+  "178": "MovieDetails.jsx",
+  "181": "vercelRewrites.test.js"
 }

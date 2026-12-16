@@ -1,16 +1,16 @@
-# Graph Report - quickshow  (2026-12-15)
+# Graph Report - quickshow  (2026-12-16)
 
 ## Corpus Check
-- 323 files · ~274,721 words
+- 326 files · ~274,979 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1761 nodes · 3535 edges · 175 communities (102 shown, 73 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.66)
+- 1783 nodes · 3558 edges · 174 communities (102 shown, 72 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.65)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `64b49a2d`
+- Built from commit: `b60408b5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -99,10 +99,8 @@
 - QuickShow — Production Observability & Telemetry
 - QuickShow — Reservation & Seat Hold Lifecycle
 - QuickShow — Target Modular Monolith Architecture
-- EventBus
 - chat-architecture.test.ts
 - QuickShow — Caching Strategy
-- SeatLayout.jsx
 - AddShow.jsx
 - utils.test.ts
 - CLAUDE.md
@@ -178,9 +176,10 @@
 - load
 - stream-events.ts
 - shows.test.ts
-- date.utils.ts
 - seat.utils.ts
 - error-http.test.ts
+- MovieDetails.jsx
+- vercelRewrites.test.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `ApiError` - 46 edges
@@ -195,25 +194,25 @@
 10. `Env` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `createApp()` --indirect_call--> `requestId()`  [INFERRED]
-  server/src/app.ts → server/src/middlewares/request-id.middleware.ts
+- `MovieCard()` --calls--> `timeFormat()`  [EXTRACTED]
+  client/src/components/MovieCard.jsx → client/src/lib/timeFormat.js
+- `createApp()` --indirect_call--> `globalErrorHandler()`  [INFERRED]
+  server/src/app.ts → server/src/middlewares/error.middleware.ts
 - `toRecord()` --calls--> `toDate()`  [EXTRACTED]
-  server/src/modules/idempotency/idempotency.repository.ts → server/src/utils/pg-values.ts
-- `toPreference()` --calls--> `toDate()`  [EXTRACTED]
-  server/src/modules/memory/user-preference.repository.ts → server/src/utils/pg-values.ts
-- `App()` --calls--> `useAppContext()`  [EXTRACTED]
-  client/src/App.jsx → client/src/context/AppContext.jsx
-- `Navbar()` --calls--> `useAppContext()`  [EXTRACTED]
-  client/src/components/Navbar.jsx → client/src/context/AppContext.jsx
+  server/src/modules/chat/conversation-summary.repository.ts → server/src/utils/pg-values.ts
+- `HeroSection()` --calls--> `timeFormat()`  [EXTRACTED]
+  client/src/components/HeroSection.jsx → client/src/lib/timeFormat.js
+- `BookingAssistant()` --calls--> `useAppContext()`  [EXTRACTED]
+  client/src/components/chat/BookingAssistant.jsx → client/src/context/AppContext.jsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (175 total, 73 thin omitted)
+## Communities (174 total, 72 thin omitted)
 
 ### Community 0 - "Client App Shell"
-Cohesion: 0.17
-Nodes (17): dummyShowsData, BlurCircle(), DateSelect(), FeatureSections(), HeroSection(), MovieCard(), YouMayLike(), useAppContext() (+9 more)
+Cohesion: 0.15
+Nodes (15): App(), BookingAssistant, ChatLauncher(), FeatureSections(), HeroSection(), prefersReducedMotion(), Navbar(), TrailerSection() (+7 more)
 
 ### Community 1 - "Server Errors & Agent Events"
 Cohesion: 0.19
@@ -225,7 +224,7 @@ Nodes (71): app, closeMcpSessions(), createApp(), createMcpServer(), errorMessag
 
 ### Community 3 - "Booking Assistant UI"
 Cohesion: 0.09
-Nodes (33): selectActivities(), selectAgentStatus(), selectCurrentActivity(), selectThinkingSteps(), getStepIndex(), selectCompletedSteps(), selectCurrentBookingStep(), STEP_METADATA (+25 more)
+Nodes (32): selectActivities(), selectAgentStatus(), selectCurrentActivity(), selectThinkingSteps(), getStepIndex(), selectCompletedSteps(), selectCurrentBookingStep(), STEP_METADATA (+24 more)
 
 ### Community 4 - "ADRs & Rationale"
 Cohesion: 0.18
@@ -236,12 +235,12 @@ Cohesion: 0.10
 Nodes (28): AppContext, AppProvider(), api, authLogin(), authLogout(), authMe(), authRegister(), useAppDispatch() (+20 more)
 
 ### Community 6 - "Server Config & Chat"
-Cohesion: 0.12
-Nodes (19): adminRepository, AdminServiceDeps, AdminBooking, AdminShow, BookingUser, DashboardData, ActiveSessionRow, InsertSessionInput (+11 more)
+Cohesion: 0.05
+Nodes (69): Database, db, DbExecutor, pool, Transaction, AdminBookingRow, adminRepository, AdminShowRow (+61 more)
 
 ### Community 7 - "Chat Controller"
-Cohesion: 0.33
-Nodes (13): AdminBookingRow, AdminShowRow, movieJsonSql(), showJsonSql(), toMovieResponse(), toShowResponse(), ShowJson, BOOKING_COLUMNS (+5 more)
+Cohesion: 0.10
+Nodes (28): RETURNING, SELECT_FROM_CTE, SessionRow, TERMINAL_SQL, asId(), asNonEmptyString(), asSeatList(), BookingSessionRepositoryPort (+20 more)
 
 ### Community 8 - "Server Dependencies"
 Cohesion: 0.09
@@ -249,43 +248,43 @@ Nodes (22): dependencies, axios, bcryptjs, @clerk/express, cloudinary, cookie-pa
 
 ### Community 9 - "Client Dependencies"
 Cohesion: 0.05
-Nodes (36): dependencies, axios, framer-motion, keen-slider, lucide-react, react, react-dom, react-hot-toast (+28 more)
+Nodes (37): dependencies, axios, framer-motion, keen-slider, lucide-react, @phosphor-icons/react, react, react-dom (+29 more)
 
 ### Community 10 - "Agent Architecture Docs"
 Cohesion: 0.11
 Nodes (18): 1. Repository Structure & Workspace, 2. Frontend Architecture, 3. Backend Architecture & API Routes, 4. Database Schema & ORM Layer, 5. Authentication & Security, 6. AI Agent Implementation & Tool Execution Flow, 7. Observability, Logging & Error Handling, Architectural Risks & Technical Debt (+10 more)
 
 ### Community 11 - "Chat Message Rendering"
-Cohesion: 0.11
-Nodes (16): ChatMessageMarkdown, MarkdownComponents, QuickPrompts(), SUGGESTIONS, BookingTicketWidget(), formatShowDateTime(), GenreChipsWidget(), POPULAR_GENRES (+8 more)
+Cohesion: 0.08
+Nodes (19): AgentThinking(), ChatMessageMarkdown, MarkdownComponents, QuickPrompts(), SUGGESTIONS, BookingTicketWidget(), formatShowDateTime(), GenreChipsWidget() (+11 more)
 
 ### Community 12 - "Stripe Webhooks & DB"
-Cohesion: 0.24
-Nodes (10): Database, db, DbExecutor, pool, Transaction, MovieJson, userBookingsRepository, userFavoritesRepository (+2 more)
+Cohesion: 0.15
+Nodes (13): AgentRunResult, BookingSummaryWidget, DoneEvent, GenerativeWidget, LegacyBookingState, MovieGridWidget, SeatPickerWidget, ShowtimesWidget (+5 more)
 
 ### Community 13 - "App Error Classes"
 Cohesion: 0.67
 Nodes (3): Captured, mockResponse(), runError()
 
 ### Community 14 - "Domain Event Bus"
-Cohesion: 0.14
-Nodes (5): InventoryService, HoldAttempt, SeatHold, SeatHoldStore, ADR-0003
+Cohesion: 0.19
+Nodes (15): cleanHistory(), CompleteTurnInput, MESSAGE_ROLES, StartTurnInput, StartTurnResult, COLUMNS, conversationRepository, ConversationRow (+7 more)
 
 ### Community 15 - "MCP Service Deps"
 Cohesion: 0.07
 Nodes (28): dependencies, cors, dotenv, drizzle-orm, express, @modelcontextprotocol/sdk, pg, tsx (+20 more)
 
 ### Community 16 - "Booking Session Service"
-Cohesion: 0.06
-Nodes (54): bookingsTable, reservationsTable, showSeatsTable, ADR-0003, genresTable, movieGenresTable, moviesTable, showsTable (+46 more)
+Cohesion: 0.09
+Nodes (35): bookingsTable, reservationsTable, showSeatsTable, ADR-0003, genresTable, movieGenresTable, moviesTable, showsTable (+27 more)
 
 ### Community 17 - "Memory Model & Vectors"
-Cohesion: 0.12
-Nodes (18): ImdbClient, MovieDetails, movieDetailsSchema, popularMovieSchema, providerGet(), toNewMovie(), MovieRow, showsRepository (+10 more)
+Cohesion: 0.36
+Nodes (6): CONTEXT_LIMITS, ContextSerializer, AgentContext, Memory, UserPreference, load()
 
 ### Community 18 - "Show & Conflict"
-Cohesion: 0.12
-Nodes (24): bookingStatusEnum, assertBookingTransition(), BookingStatus, isOpenBookingStatus(), isValidBookingTransition(), NextBookingStatus, OpenBookingStatus, BookingRow (+16 more)
+Cohesion: 0.14
+Nodes (19): createDomainEvent(), BookingStatus, isOpenBookingStatus(), BookingRow, bookingsRepository, COLUMNS, isUniqueViolation(), toRecord() (+11 more)
 
 ### Community 19 - "Booking Service"
 Cohesion: 0.15
@@ -293,47 +292,47 @@ Nodes (13): devDependencies, drizzle-kit, @electric-sql/pglite, @electric-sql/pg
 
 ### Community 20 - "State Machines"
 Cohesion: 0.07
-Nodes (39): createApp(), describe(), globalErrorHandler(), logContext(), notFoundHandler(), originGuard(), originOf(), SAFE_METHODS (+31 more)
+Nodes (42): bookingStatusEnum, describe(), globalErrorHandler(), logContext(), originGuard(), originOf(), SAFE_METHODS, assertBookingTransition() (+34 more)
 
 ### Community 21 - "Booking Controller"
-Cohesion: 0.09
-Nodes (26): embeddingParam(), MEMORY_COLUMNS, MemoryRow, toMemory(), toScoredMemory(), CreateMemoryInput, createMemorySchema, DATA_SOURCES (+18 more)
+Cohesion: 0.10
+Nodes (24): embeddingParam(), MEMORY_COLUMNS, MemoryRow, toMemory(), toScoredMemory(), CreateMemoryInput, createMemorySchema, DATA_SOURCES (+16 more)
 
 ### Community 22 - "User Preferences"
-Cohesion: 0.17
-Nodes (11): textArray(), COLUMNS, DetailRow, ReservationRow, reservationsRepository, CreateReservationInput, ExpiredReservation, HoldReservationSeatsInput (+3 more)
+Cohesion: 0.22
+Nodes (8): globalEventBus, functions, purgeIdempotencyKeys, purgeLoginSessions, sweepExpired, expireStaleBookings(), reservationsRepository, expireStaleReservations()
 
 ### Community 24 - "Session Repository"
-Cohesion: 0.09
-Nodes (25): chatConversationService, BudgetPort, ChatService, ChatServiceDeps, errorMessage(), toLegacyBookingState(), TurnOptions, AgentEmittedEvent (+17 more)
+Cohesion: 0.15
+Nodes (14): UsageMessage, chatConversationService, BudgetPort, ChatService, ChatServiceDeps, errorMessage(), toLegacyBookingState(), TurnOptions (+6 more)
 
 ### Community 25 - "Context Retrieval"
-Cohesion: 0.28
-Nodes (7): AnyDomainEvent, DomainEvent, DomainEventMap, DomainEventName, EventHandler, globalEventBus, Unsubscribe
+Cohesion: 0.16
+Nodes (8): AnyDomainEvent, DomainEvent, DomainEventMap, DomainEventName, EventBus, EventHandler, InMemoryEventBus, Unsubscribe
 
 ### Community 26 - "In-Memory Event Bus"
-Cohesion: 0.26
-Nodes (12): agentEventRepository, arrayOrEmpty(), asPositiveNumber(), defaultDeps, errorMessage(), parseIfJson(), runAgentStream(), RunAgentStreamParams (+4 more)
+Cohesion: 0.29
+Nodes (8): toSession(), dateOrNull(), toRecord(), toRecord(), toMessage(), toRecord(), toPreference(), toDate()
 
 ### Community 27 - "Booking Context"
 Cohesion: 0.15
-Nodes (11): Logger, LogMeta, MemoryRepository, MemoryRetriever, shortUser(), MemoryRepositoryPort, MemoryVectorStorePort, ScoredMemory (+3 more)
+Nodes (11): MemoryRepository, RetrieveMemoriesParams, shortUser(), INTENT_TYPES, IntentType, MemoryRepositoryPort, MemoryVectorStorePort, ScoredMemory (+3 more)
 
 ### Community 28 - "Mock Session Repo"
-Cohesion: 0.06
-Nodes (63): RETURNING, SELECT_FROM_CTE, SessionRow, showRef(), TERMINAL_SQL, toSession(), toRecord(), COLUMNS (+55 more)
+Cohesion: 0.10
+Nodes (29): showRef(), COLUMNS, EventRow, hasSqlState(), jsonb(), nextCreatedAt(), stripNul(), toTextArrayLiteral() (+21 more)
 
 ### Community 29 - "Context Builder"
-Cohesion: 0.15
-Nodes (12): assets, dummyBookingData, dummyCastsData, dummyDashboardData, dummyDateTimeData, dummyTrailers, Navbar(), SideBar() (+4 more)
+Cohesion: 0.17
+Nodes (10): assets, dummyBookingData, dummyCastsData, dummyDashboardData, dummyDateTimeData, dummyShowsData, dummyTrailers, Navbar() (+2 more)
 
 ### Community 30 - "Memory Extractor"
-Cohesion: 0.23
-Nodes (10): inventoryRepository, ShowRow, ALL_SEATS_FLAT, ALL_SEAT_IDS, HoldSeatsInput, HoldSeatsResult, SEAT_ROWS, SeatId (+2 more)
+Cohesion: 0.10
+Nodes (14): inventoryRepository, ALL_SEATS_FLAT, InventoryService, ALL_SEAT_IDS, HoldSeatsInput, HoldSeatsResult, SEAT_ROWS, SeatId (+6 more)
 
 ### Community 31 - "Mock Memory Repo"
-Cohesion: 0.26
-Nodes (9): aiUsageRepository, budgetExceeded(), calculateCostUsd(), currentMonthKey(), reserveBudget(), settleBudget(), CHAT_CONFIG, ChatConfig (+1 more)
+Cohesion: 0.06
+Nodes (51): AgentInputMessage, AgentStreamOptions, BookingConciergeAgent, buildNvidiaModel(), buildOllamaModel(), BuiltModel, ChatProvider, CreateAgentOptions (+43 more)
 
 ### Community 32 - "Mock Message Repo"
 Cohesion: 0.11
@@ -344,8 +343,8 @@ Cohesion: 0.50
 Nodes (3): builds, routes, version
 
 ### Community 34 - "Context Serializer"
-Cohesion: 0.18
-Nodes (10): Authentication: server-side sessions, Behavior notes, Cookie attributes, Costs, CSRF, Decision, Files, How it works (+2 more)
+Cohesion: 0.17
+Nodes (11): Authentication: server-side sessions, Behavior notes, Cookie attributes, Costs, CSRF, Decision, Deployment: keep the cookie first-party, Files (+3 more)
 
 ### Community 35 - "Mock Preference Repo"
 Cohesion: 0.11
@@ -372,16 +371,16 @@ Cohesion: 0.24
 Nodes (11): GENRES, hoursFromNow(), occupySeats(), quote(), seedCatalog(), SeedMovie, seedShow(), MIGRATIONS_DIR (+3 more)
 
 ### Community 49 - "mcp-client.ts"
-Cohesion: 0.42
-Nodes (3): createDomainEvent(), ReservationService, ReservationRecord
+Cohesion: 0.31
+Nodes (3): ReservationService, ReservationDetail, ReservationRecord
 
 ### Community 50 - "context.builder.ts"
-Cohesion: 0.14
-Nodes (19): bookingSessionRepository, conversationSummaryRepository, ChatMessage, messageRepository, BuildContextParams, ContextBuilderDeps, shortUser(), ContextRepository (+11 more)
+Cohesion: 0.21
+Nodes (11): bookingSessionRepository, conversationSummaryRepository, messageRepository, BuildContextParams, ContextBuilder, ContextBuilderDeps, shortUser(), ContextRepository (+3 more)
 
 ### Community 51 - "chat.controller.ts"
-Cohesion: 0.10
-Nodes (17): optionalProtect, validate(), chatService, ChatController, chatRouter, createChatRouter(), ChatMessageBody, chatMessageBodySchema (+9 more)
+Cohesion: 0.11
+Nodes (15): optionalProtect, chatService, ChatController, chatRouter, ChatMessageBody, chatMessageBodySchema, chatMessageSchemas, ConversationQuery (+7 more)
 
 ### Community 52 - "agent-memory.test.ts"
 Cohesion: 0.13
@@ -400,8 +399,8 @@ Cohesion: 0.46
 Nodes (5): showsController, addShowSchemas, getShowSchemas, showDate, showTime
 
 ### Community 56 - "validate.middleware.ts"
-Cohesion: 0.13
-Nodes (16): LOCATIONS, Output, RouteSchemas, Validated, confirmDummyPayment, createBooking, getOccupiedSeats, bookingsRouter (+8 more)
+Cohesion: 0.36
+Nodes (6): toLegacyConversation(), toLegacyMessage(), viewToLegacyConversation(), ConversationView, LegacyChatMessage, LegacyConversation
 
 ### Community 57 - "memory.extractor.ts"
 Cohesion: 0.17
@@ -412,24 +411,24 @@ Cohesion: 0.46
 Nodes (5): CookieConsentToast(), Footer(), getStoredCookiePreferences(), openCookieSettings(), saveCookiePreferences()
 
 ### Community 59 - "agent.factory.ts"
-Cohesion: 0.19
-Nodes (14): AgentInputMessage, AgentStreamOptions, BookingConciergeAgent, buildNvidiaModel(), buildOllamaModel(), BuiltModel, ChatProvider, CreateAgentOptions (+6 more)
+Cohesion: 0.70
+Nodes (4): DummyPayment(), fmt(), fmtCvv(), fmtExp()
 
 ### Community 60 - "scripts"
 Cohesion: 0.17
 Nodes (11): devDependencies, pm2, name, private, scripts, delete, logs, restart (+3 more)
 
 ### Community 61 - "app.ts"
-Cohesion: 0.13
-Nodes (16): inngest, app, inngest, functions, purgeIdempotencyKeys, purgeLoginSessions, sweepExpired, requestId() (+8 more)
+Cohesion: 0.23
+Nodes (9): inngest, createApp(), inngest, notFoundHandler(), requestId(), authRouter, reservationsRouter, showsRouter (+1 more)
 
 ### Community 62 - "reservations.controller.ts"
-Cohesion: 0.22
-Nodes (9): parseClientOrigins(), closeDb(), connectDb(), booleanString, Env, envSchema, parsed, closeMcpClient() (+1 more)
+Cohesion: 0.09
+Nodes (27): app, parseClientOrigins(), closeDb(), connectDb(), booleanString, Env, envSchema, parsed (+19 more)
 
 ### Community 63 - "idempotency.repository.ts"
-Cohesion: 0.11
-Nodes (12): processEvent(), readBookingId(), stripeWebhookHandler, COLUMNS, idempotencyRepository, IdempotencyRow, toRecord(), IdempotencyService (+4 more)
+Cohesion: 0.17
+Nodes (6): idempotencyMiddleware(), readKey(), recordResponse(), idempotencyRepository, IdempotencyService, AcquireResult
 
 ### Community 64 - "Task list: MongoDB → PostgreSQL"
 Cohesion: 0.18
@@ -444,16 +443,16 @@ Cohesion: 0.47
 Nodes (5): call(), cookieFrom(), credentials, json, register()
 
 ### Community 68 - "shows.routes.ts"
-Cohesion: 0.17
-Nodes (13): attachSession, protect(), protectAdmin, requireAdmin(), getValidated(), adminController, adminService, requireUserId() (+5 more)
+Cohesion: 0.18
+Nodes (14): attachSession, protect(), protectAdmin, requireAdmin(), validate(), adminController, adminRouter, adminService (+6 more)
 
 ### Community 69 - "QuickShow — AI Agent & Tool Execution Architecture"
 Cohesion: 0.25
 Nodes (7): 1. Domain Separation Invariant, 2. Tool Classification: Read-Only vs. Mutating, 3. Structured Booking Context (Workflow State), 4. Production Agent Memory Architecture, Mutating Tools (Side Effects / Transactional Guardrails), QuickShow — AI Agent & Tool Execution Architecture, Read-Only Tools (Safe for Unprompted Execution)
 
 ### Community 70 - "auth.controller.ts"
-Cohesion: 0.13
-Nodes (18): authController, setSessionCookie(), NodeEnv, sessionCookieClearOptions(), sessionCookieOptions(), email, LoginBody, loginSchemas (+10 more)
+Cohesion: 0.12
+Nodes (20): authController, setSessionCookie(), NodeEnv, sessionCookieClearOptions(), sessionCookieOptions(), email, LoginBody, loginSchemas (+12 more)
 
 ### Community 71 - "BookingContext"
 Cohesion: 0.29
@@ -536,8 +535,8 @@ Cohesion: 0.40
 Nodes (4): 1. Overview, 2. Cache Categorization, 3. Cache Invalidation Patterns, QuickShow — Caching Strategy
 
 ### Community 94 - "AddShow.jsx"
-Cohesion: 0.20
-Nodes (13): App(), Title(), BookingAssistant, ChatLauncher(), Loading(), dateFormat(), kConverter(), AddShow() (+5 more)
+Cohesion: 0.21
+Nodes (13): Title(), BlurCircle(), Loading(), YouMayLike(), dateFormat(), timeFormat(), DashBoard(), ListBookings() (+5 more)
 
 ### Community 162 - "Bug report: user is logged out when the page is refreshed"
 Cohesion: 0.12
@@ -548,8 +547,8 @@ Cohesion: 0.20
 Nodes (4): revivePool(), startTestDb(), TestDb, MockRes
 
 ### Community 164 - "memory.repository.ts"
-Cohesion: 0.29
-Nodes (8): connect(), currentDir, errorMessage(), getMcpChatTools(), mcpServiceDir, stdioServiceScript, toolNames(), withTimeout()
+Cohesion: 0.44
+Nodes (4): EmptyState(), MovieCard(), MovieGrid(), SectionHeader()
 
 ### Community 165 - "chat-fixtures.ts"
 Cohesion: 0.37
@@ -572,36 +571,36 @@ Cohesion: 0.29
 Nodes (5): AgentRunInput, AgentRunResult, buildService(), load(), UsageMessage
 
 ### Community 170 - "stream-events.ts"
-Cohesion: 0.54
-Nodes (7): AgentStreamEvent, asString(), chunkText(), extractJsonPayload(), isRecord(), parseAgentEvent(), toUsageMessage()
-
-### Community 172 - "date.utils.ts"
-Cohesion: 0.36
-Nodes (6): dateFormatter, DateInput, formatShowDate(), getRelativeDateLabel(), getTodayDateString(), timeFormatter
+Cohesion: 0.18
+Nodes (9): LOCATIONS, Output, RouteSchemas, Validated, cancelReservation, getReservation, holdSeats, requireUserId() (+1 more)
 
 ### Community 173 - "seat.utils.ts"
-Cohesion: 0.33
-Nodes (4): findContiguousSeats(), OccupiedSeats, SeatAvailabilityStats, seatIds()
+Cohesion: 0.29
+Nodes (6): getValidated(), requireUserId(), usersController, UpdateFavouriteBody, updateFavouriteSchemas, usersService
+
+### Community 178 - "MovieDetails.jsx"
+Cohesion: 0.36
+Nodes (4): DateSelect(), isoTimeFormat(), groupRows, SeatLayout()
 
 ## Knowledge Gaps
-- **593 isolated node(s):** `name`, `private`, `version`, `type`, `dev` (+588 more)
+- **598 isolated node(s):** `name`, `private`, `version`, `type`, `dev` (+593 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **73 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `dependencies` connect `Server Dependencies` to `app.ts`, `package.json`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
-- **Why does `inngest` connect `app.ts` to `Server Dependencies`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **Why does `ApiError` connect `State Machines` to `shows.routes.ts`, `memory.repository.ts`, `auth.controller.ts`, `Stripe Webhooks & DB`, `Booking Session Service`, `Memory Model & Vectors`, `Show & Conflict`, `Booking Controller`, `validate.middleware.ts`, `Context Retrieval`, `agent.factory.ts`, `Mock Session Repo`, `Memory Extractor`, `Mock Memory Repo`?**
   _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `inngest` connect `app.ts` to `Server Dependencies`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `ApiError` connect `State Machines` to `shows.routes.ts`, `auth.controller.ts`, `Chat Controller`, `Server Config & Chat`, `stream-events.ts`, `seat.utils.ts`, `Domain Event Bus`, `Show & Conflict`, `Booking Controller`, `User Preferences`, `Memory Extractor`, `Mock Session Repo`, `idempotency.repository.ts`, `reservations.controller.ts`, `Mock Memory Repo`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `version` to the rest of the system?**
-  _600 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _605 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin API & Axios` be split into smaller, more focused modules?**
   _Cohesion score 0.05519759450171821 - nodes in this community are weakly interconnected._
 - **Should `Booking Assistant UI` be split into smaller, more focused modules?**
-  _Cohesion score 0.08672699849170437 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09142857142857143 - nodes in this community are weakly interconnected._
 - **Should `App Context & Auth` be split into smaller, more focused modules?**
   _Cohesion score 0.09743589743589744 - nodes in this community are weakly interconnected._
