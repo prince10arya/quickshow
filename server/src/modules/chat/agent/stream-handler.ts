@@ -1,7 +1,13 @@
+import { randomUUID } from 'node:crypto';
 import { logger } from '../../../config/logger.js';
 import { bookingSessionService } from '../../booking-sessions/booking-session.service.js';
 import type { BookingSession } from '../../booking-sessions/booking-session.types.js';
-import { contextSerializer } from '../../context/context.serializer.js';
+import { contextSerializer, resolveContextPreferences } from '../../context/context.serializer.js';
+import { toToolPreferenceArgs } from '../../memory/preference-tool-args.js';
+import { ALL_SEAT_IDS } from '../../inventory/inventory.types.js';
+import type { RecommendationEventRepositoryPort } from '../../memory/preference-learning.types.js';
+import { preferenceLearningService } from '../../memory/preference-learning.service.js';
+import { recommendationExposureService } from '../../memory/recommendation-exposure.service.js';
 import { agentEventRepository } from '../agent-event.repository.js';
 import type { UsageMessage } from '../budget/budget.service.js';
 import type {
@@ -14,9 +20,18 @@ import type {
 import { AGENT_EVENT_STATUS, AGENT_EVENT_TYPE, type BookingSummaryPayload } from '../conversation.types.js';
 import { buildSystemPrompt } from '../prompts/system-prompt.js';
 import { createBookingConciergeAgent, type StreamingAgent } from './agent.factory.js';
+import { getMcpChatTools } from './mcp-client.js';
+import { withToolPreferences } from './tool-defaults.js';
 import { extractJsonPayload, isRecord, parseAgentEvent } from './stream-events.js';
 
 const RECURSION_LIMIT = 8;
+
+const SEAT_RECOMMENDATION_TOOL = 'suggest_contiguous_seats';
+const GENRE_SEARCH_TOOL = 'list_movies_by_genre';
+/** Recorded on every recommendation so personalised and plain offers can be compared later. */
+const PERSONALISED_POLICY = 'v2-preference-ranked';
+const isSeatGroup = (value: unknown): value is string[] => Array.isArray(value) && value.every((seat) => typeof seat === 'string');
+const ALL_SEATS: readonly string[] = ALL_SEAT_IDS.flat();
 
 const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -71,12 +86,18 @@ export const widgetFromToolOutput = (output: unknown): GenerativeWidget | null =
 export interface StreamHandlerDeps {
   bookingSessions: Pick<typeof bookingSessionService, 'handleToolResult'>;
   agentEvents: Pick<typeof agentEventRepository, 'createEvent'>;
+  /** Optional: when absent, recommendation exposure is not logged. */
+  recommendations?: RecommendationEventRepositoryPort;
+  /** Optional: when absent, genre searches are not recorded as weak evidence. */
+  searches?: { recordGenreSearch(userId: string, conversationId: string, genre: string): Promise<unknown> };
   now: () => number;
 }
 
 const defaultDeps: StreamHandlerDeps = {
   bookingSessions: bookingSessionService,
   agentEvents: agentEventRepository,
+  recommendations: recommendationExposureService,
+  searches: preferenceLearningService,
   now: () => Date.now(),
 };
 
@@ -89,7 +110,7 @@ export interface RunAgentStreamParams extends AgentRunInput {
  * `onEvent`, persists agent events, keeps the booking session in step with tool results, and returns the final answer.
  */
 export const runAgentStream = async (
-  { agent, message, history, onEvent, conversationId, context, onUsage }: RunAgentStreamParams,
+  { agent, message, history, onEvent, conversationId, userId, context, onUsage }: RunAgentStreamParams,
   deps: StreamHandlerDeps = defaultDeps
 ): Promise<AgentRunResult> => {
   const providerLabel = agent.provider?.toUpperCase() ?? 'UNKNOWN';
@@ -113,6 +134,34 @@ export const runAgentStream = async (
     deps.agentEvents
       .createEvent(input)
       .catch((error: unknown) => logger.warn(`[StreamHandler] AgentEvent save failed: ${errorMessage(error)}`));
+  };
+
+  /**
+   * Records which seats were offered, out of which were free, so later choices can be compared with what was shown.
+   * Fire and forget: it never delays or fails the turn. Returns the id to put on the widget, or undefined when nothing is logged.
+   */
+  const logSeatRecommendation = (widget: GenerativeWidget, output: unknown): string | undefined => {
+    if (!userId || !deps.recommendations || widget.type !== 'seat_picker' || widget.selectedSeats.length === 0) return undefined;
+    const seats = widget.selectedSeats.filter((seat): seat is string => typeof seat === 'string');
+    if (seats.length === 0) return undefined;
+    const taken = new Set(widget.occupiedSeats.filter((seat): seat is string => typeof seat === 'string'));
+    const recommendationId = randomUUID();
+    // A preference-ranked answer carries the next best groups; they were on offer too, in this order.
+    const ranked = isRecord(output) && Array.isArray(output.alternatives) ? output.alternatives.filter(isSeatGroup) : null;
+    deps.recommendations
+      .record({
+        id: recommendationId,
+        userId,
+        sessionId: bookingState?.id ?? null,
+        kind: 'seat',
+        availableAlternatives: ALL_SEATS.filter((seat) => !taken.has(seat)),
+        recommendedOptions: [seats],
+        displayedAlternatives: [seats, ...(ranked ?? [])],
+        policyVersion: ranked ? PERSONALISED_POLICY : 'v1',
+        context: { showId: widget.showId, ticketCount: widget.ticketCount, tool: SEAT_RECOMMENDATION_TOOL, personalised: ranked !== null },
+      })
+      .catch((error: unknown) => logger.warn(`[StreamHandler] Recommendation log failed: ${errorMessage(error)}`));
+    return recommendationId;
   };
 
   try {
@@ -175,7 +224,16 @@ export const runAgentStream = async (
             }
           }
 
-          const widget = widgetFromToolOutput(output);
+          let widget = widgetFromToolOutput(output);
+          if (userId && conversationId && event.name === GENRE_SEARCH_TOOL && widget?.type === 'movie_grid' && widget.genre) {
+            deps.searches
+              ?.recordGenreSearch(userId, conversationId, widget.genre)
+              .catch((error: unknown) => logger.warn(`[StreamHandler] Search log failed: ${errorMessage(error)}`));
+          }
+          if (widget && event.name === SEAT_RECOMMENDATION_TOOL) {
+            const recommendationId = logSeatRecommendation(widget, output);
+            if (recommendationId && widget.type === 'seat_picker') widget = { ...widget, recommendationId };
+          }
           if (widget) {
             generativeWidgets.push(widget);
             if (widget.type === 'booking_summary') activeBookingSummary = widget.bookingSummary;
@@ -240,6 +298,8 @@ export const streamAgentExecution: AgentRunner = async (input) => {
   const systemPrompt = input.context
     ? buildSystemPrompt(contextSerializer.serialize(input.context, input.message))
     : undefined;
-  const agent = await createBookingConciergeAgent({ systemPrompt });
+  const preferences = input.context ? toToolPreferenceArgs(resolveContextPreferences(input.context, input.message).resolved) : {};
+  const tools = withToolPreferences(await getMcpChatTools(), preferences);
+  const agent = await createBookingConciergeAgent({ systemPrompt, tools });
   return runAgentStream({ ...input, agent });
 };

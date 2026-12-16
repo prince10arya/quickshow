@@ -177,6 +177,124 @@ describe('ContextSerializer', () => {
     assert.equal(serializer.serialize(empty, ' hi '), '## CURRENT REQUEST\nhi');
   });
 
+  it('shows dislikes as "avoid", and marks this-booking-only preferences and a pending confirmation', async () => {
+    const { ContextSerializer } = await load();
+    const now = new Date();
+    const preference = (key: string, value: string, polarity: 'positive' | 'negative') => ({
+      _id: key + value,
+      userId: 'u',
+      key,
+      value,
+      polarity,
+      source: 'explicit' as const,
+      confidence: 1,
+      status: 'active' as const,
+      positiveEvidence: 0,
+      negativeEvidence: 0,
+      independentCount: 0,
+      lastObservedAt: null,
+      lastConfirmedAt: null,
+      lastCalculatedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const text = new ContextSerializer().serialize({
+      recentMessages: [],
+      conversationSummary: null,
+      bookingState: {
+        id: 's',
+        userId: 'u',
+        conversationId: 'c',
+        movieId: null,
+        movieTitle: null,
+        showId: null,
+        theatreId: 'QuickShow Cinema Main',
+        seatCount: 0,
+        selectedSeats: [],
+        status: 'seats_selected',
+        version: 3,
+        slots: {},
+        temporaryPreferences: [
+          { key: 'preferred_seat_position', value: 'front', polarity: 'positive', recordedAt: now.toISOString() },
+          { key: 'preferred_format', value: '3D', polarity: 'negative', recordedAt: now.toISOString() },
+        ],
+        pendingConfirmation: { action: 'seat_reservation', showId: null, seats: [], amount: null, requestedAt: now.toISOString() },
+        expiresAt: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      userPreferences: [
+        preference('preferred_seat_position', 'back', 'positive'),
+        preference('preferred_genre', 'horror', 'negative'),
+      ],
+      relevantMemories: [],
+      recentBookings: [],
+    });
+
+    // This booking's override wins over the saved preference, and says the saved one is untouched.
+    assert.ok(text.includes('- preferred_seat_position: front (this booking; saved preference back stays unchanged)'));
+    assert.ok(!text.includes('- preferred_seat_position: back (explicit)'));
+    assert.ok(text.includes('- avoid preferred_genre: horror (explicit)'));
+    assert.ok(text.includes('- avoid preferred_format: 3D (this booking)'));
+    assert.ok(text.includes("Waiting for the user's explicit yes: seat_reservation"));
+  });
+
+  describe('preference resolution in the prompt', () => {
+    const base = (preferences: unknown[] = [], slots: Record<string, unknown> = {}) => ({
+      recentMessages: [],
+      conversationSummary: null,
+      bookingState: {
+        id: 's', userId: 'u', conversationId: 'c', movieId: null, movieTitle: null, showId: null, theatreId: 'T',
+        seatCount: 0, selectedSeats: [], status: 'browsing' as const, version: 1, slots, temporaryPreferences: [],
+        pendingConfirmation: null, expiresAt: null, createdAt: new Date(), updatedAt: new Date(),
+      },
+      userPreferences: preferences as never[],
+      relevantMemories: [],
+      recentBookings: [],
+    });
+    const saved = (key: string, value: string) => ({
+      _id: key, userId: 'u', key, value, polarity: 'positive', source: 'explicit', confidence: 1, status: 'active',
+      positiveEvidence: 0, negativeEvidence: 0, independentCount: 0, lastObservedAt: null, lastConfirmedAt: null,
+      lastCalculatedAt: null, createdAt: new Date(0), updatedAt: new Date(0),
+    });
+
+    it('applies what the user says in the current message before the agent answers, and keeps the saved preference', async () => {
+      const { ContextSerializer } = await load();
+      const text = new ContextSerializer().serialize(
+        base([saved('preferred_seat_position', 'back')]),
+        'book front-row seats for my friend today'
+      );
+      assert.ok(text.includes('- preferred_seat_position: front (this booking; saved preference back stays unchanged)'));
+      assert.ok(!text.includes('preferred_seat_position: back'));
+    });
+
+    it('uses the saved preference when nothing overrides it', async () => {
+      const { ContextSerializer } = await load();
+      const text = new ContextSerializer().serialize(base([saved('preferred_seat_position', 'back')]), 'book two seats');
+      assert.ok(text.includes('- preferred_seat_position: back (explicit)'));
+    });
+
+    it('tells the agent to ask when the user contradicts themselves, instead of picking one', async () => {
+      const { ContextSerializer } = await load();
+      const text = new ContextSerializer().serialize(base(), 'I always want front-row seats and I always want back-row seats');
+      assert.ok(text.includes('- Ask the user which they want for preferred_seat_position: back or front.'));
+    });
+
+    it('tells the agent to ask whether a bare "I like X" should be remembered', async () => {
+      const { ContextSerializer } = await load();
+      const text = new ContextSerializer().serialize(base(), 'I like evening shows');
+      assert.ok(text.includes('Ask whether to remember that for good or only for this booking'));
+    });
+
+    it('keeps asking while a question is pending, and stops once the user answers', async () => {
+      const { ContextSerializer } = await load();
+      const pending = { pendingPreference: { key: 'preferred_time', value: 'evening', polarity: 'positive' } };
+      const serializer = new ContextSerializer();
+      assert.ok(serializer.serialize(base([], pending), 'what is playing?').includes('Ask whether to remember'));
+      assert.ok(!serializer.serialize(base([], pending), 'yes, always').includes('Ask whether to remember'));
+    });
+  });
+
   it('enforces the context limits and formats array preferences', async () => {
     const { ContextSerializer, CONTEXT_LIMITS } = await load();
     const now = new Date();
@@ -194,7 +312,24 @@ describe('ContextSerializer', () => {
       })),
       conversationSummary: 's'.repeat(CONTEXT_LIMITS.MAX_SUMMARY_CHARS + 500),
       bookingState: null,
-      userPreferences: [{ _id: 'p', userId: 'u', key: 'genres', value: ['action', 'drama'], source: 'inferred', confidence: 1, createdAt: now, updatedAt: now }],
+      userPreferences: [{
+          _id: 'p',
+          userId: 'u',
+          key: 'genres',
+          value: ['action', 'drama'],
+          polarity: 'positive',
+          source: 'inferred',
+          confidence: 1,
+          status: 'active',
+          positiveEvidence: 0,
+          negativeEvidence: 0,
+          independentCount: 0,
+          lastObservedAt: null,
+          lastConfirmedAt: null,
+          lastCalculatedAt: null,
+          createdAt: now,
+          updatedAt: now,
+        }],
       relevantMemories: Array.from({ length: 8 }, (_, i) => memory(i === 0 ? 'm'.repeat(900) : `mem ${i}`)),
       recentBookings: Array.from({ length: 5 }, (_, i) => ({
         bookingId: `b${i}`,

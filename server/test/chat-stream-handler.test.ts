@@ -44,6 +44,9 @@ const session = (overrides: Partial<BookingSession> = {}): BookingSession => ({
   selectedSeats: [],
   status: 'browsing',
   version: 1,
+  slots: {},
+  temporaryPreferences: [],
+  pendingConfirmation: null,
   expiresAt: null,
   createdAt: new Date(0),
   updatedAt: new Date(0),
@@ -419,5 +422,134 @@ describe('stream event helpers', () => {
       runId: null,
       input: 1,
     });
+  });
+});
+
+describe('runAgentStream: seat recommendation exposure', () => {
+  type RecordedRecommendation = Parameters<NonNullable<StreamHandlerDeps['recommendations']>['record']>[0];
+  const USER = '22222222-2222-4222-8222-222222222222';
+  const seatOutput = { showId: 'show-1', movieTitle: 'Dune', ticketCount: 2, seats: ['G4', 'G5'], occupiedSeats: ['A1', 'G6'] };
+
+  const withRecommendations = (options: { fail?: boolean } = {}) => {
+    const h = harness();
+    const recorded: RecordedRecommendation[] = [];
+    h.deps.recommendations = {
+      record: async (input) => {
+        recorded.push(input);
+        if (options.fail) throw new Error('db down');
+        return {} as never;
+      },
+    };
+    return { h, recorded };
+  };
+
+  const seatAgent = (output: unknown = seatOutput, name = 'suggest_contiguous_seats') =>
+    fakeAgent([toolStart(name), toolEnd(name, toolMessage(output))]);
+
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  it('logs what was offered and what was free, and tags the widget with the recommendation id', async () => {
+    const { h, recorded } = withRecommendations();
+    const result = await run(seatAgent(), h, { userId: USER, context: context(session({ id: 'sess-9', userId: USER })) });
+    await settle();
+
+    assert.equal(recorded.length, 1);
+    const [entry] = recorded;
+    assert.equal(entry?.userId, USER);
+    assert.equal(entry?.sessionId, 'sess-9');
+    assert.equal(entry?.kind, 'seat');
+    assert.deepEqual(entry?.recommendedOptions, [['G4', 'G5']]);
+    assert.deepEqual(entry?.displayedAlternatives, [['G4', 'G5']]);
+    assert.deepEqual(entry?.context, { showId: 'show-1', ticketCount: 2, tool: 'suggest_contiguous_seats', personalised: false });
+    assert.equal(entry?.policyVersion, 'v1');
+
+    const free = entry?.availableAlternatives as string[];
+    assert.equal(free.length, 90 - 2);
+    assert.ok(!free.includes('A1') && !free.includes('G6'));
+    assert.ok(free.includes('G4') && free.includes('J9'));
+
+    const widget = result.generativeWidgets[0];
+    assert.equal(widget?.type, 'seat_picker');
+    assert.equal(widget?.type === 'seat_picker' ? widget.recommendationId : null, entry?.id);
+    assert.match(entry?.id ?? '', /^[0-9a-f-]{36}$/);
+    // The same widget reaches the client.
+    assert.deepEqual(h.emitted.find((e) => e.type === 'ui'), { type: 'ui', widget });
+  });
+
+  it('a preference-ranked answer logs the next best groups, in order, under its own policy version', async () => {
+    const { h, recorded } = withRecommendations();
+    await run(seatAgent({ ...(seatOutput as object), alternatives: [['G5', 'G6'], ['F4', 'F5']], unmetPreferences: [] }), h, { userId: USER });
+    await settle();
+    const [entry] = recorded;
+    assert.deepEqual(entry?.displayedAlternatives, [['G4', 'G5'], ['G5', 'G6'], ['F4', 'F5']]);
+    assert.deepEqual(entry?.recommendedOptions, [['G4', 'G5']]);
+    assert.equal(entry?.policyVersion, 'v2-preference-ranked');
+    assert.equal((entry?.context as { personalised: boolean }).personalised, true);
+  });
+
+  it('leaves the widget exactly as before for guests, and logs nothing', async () => {
+    const { h, recorded } = withRecommendations();
+    const result = await run(seatAgent(), h, { userId: null });
+    await settle();
+    assert.deepEqual(recorded, []);
+    assert.equal(result.generativeWidgets[0] && 'recommendationId' in result.generativeWidgets[0], false);
+  });
+
+  it('works without an active session and without the optional dependency', async () => {
+    const { h, recorded } = withRecommendations();
+    await run(seatAgent(), h, { userId: USER });
+    await settle();
+    assert.equal(recorded[0]?.sessionId, null);
+
+    const plain = harness(); // no `recommendations` dep
+    const result = await run(seatAgent(), plain, { userId: USER });
+    assert.equal(result.generativeWidgets[0]?.type, 'seat_picker');
+    assert.equal('recommendationId' in (result.generativeWidgets[0] ?? {}), false);
+  });
+
+  it('does not log for other tools, or when no seats were suggested', async () => {
+    const { h, recorded } = withRecommendations();
+    await run(seatAgent(seatOutput, 'check_show_availability'), h, { userId: USER });
+    await run(seatAgent({ ...seatOutput, seats: [] }), h, { userId: USER });
+    await settle();
+    assert.deepEqual(recorded, []);
+  });
+
+  it('a failing log never fails the turn', async () => {
+    const { h, recorded } = withRecommendations({ fail: true });
+    const result = await run(seatAgent(), h, { userId: USER });
+    await settle();
+    assert.equal(recorded.length, 1);
+    assert.equal(result.generativeWidgets[0]?.type, 'seat_picker');
+  });
+});
+
+describe('runAgentStream: genre search evidence', () => {
+  const USER = '22222222-2222-4222-8222-222222222222';
+  const genreAgent = (name = 'list_movies_by_genre') =>
+    fakeAgent([toolStart(name), toolEnd(name, toolMessage({ genre: 'Sci-Fi', movies: [{ id: 'tt1', title: 'Dune' }] }))]);
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  it('records a genre search for a signed-in user', async () => {
+    const h = harness();
+    const seen: unknown[][] = [];
+    h.deps.searches = { recordGenreSearch: async (...args) => void seen.push(args) };
+    await run(genreAgent(), h, { userId: USER });
+    await settle();
+    assert.deepEqual(seen, [[USER, CONVERSATION_ID, 'Sci-Fi']]);
+  });
+
+  it('ignores guests, other tools and a failing recorder', async () => {
+    const h = harness();
+    const seen: unknown[][] = [];
+    h.deps.searches = { recordGenreSearch: async (...args) => void seen.push(args) };
+    await run(genreAgent(), h, { userId: null });
+    await run(genreAgent('list_all_movies'), h, { userId: USER });
+    assert.deepEqual(seen, []);
+
+    h.deps.searches = { recordGenreSearch: async () => { throw new Error('db down'); } };
+    const result = await run(genreAgent(), h, { userId: USER });
+    await settle();
+    assert.equal(result.generativeWidgets[0]?.type, 'movie_grid');
   });
 });

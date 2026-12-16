@@ -19,6 +19,8 @@ export type SeatPickerWidget = {
   occupiedSeats: unknown[];
   date: string | null;
   time: string | null;
+  /** Set when the seats were recommended to a signed-in user; lets the client report what they chose. */
+  recommendationId?: string;
 };
 
 export type GenerativeWidget = MovieGridWidget | ShowtimesWidget | BookingSummaryWidget | SeatPickerWidget;
