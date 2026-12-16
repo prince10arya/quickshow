@@ -1,46 +1,77 @@
-import React from 'react'
-import { assets } from '../../assets/assets'
-import { SquaresFour as LayoutDashboardIcon, ListDashes as ListCollapseIcon, ListBullets as ListIcon, PlusSquare as PlusSquareIcon } from '@phosphor-icons/react';
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom';
+import { ArrowSquareOut } from '@phosphor-icons/react';
+import { assets } from '../../assets/assets';
+import adminNav from './adminNav';
 
-const SideBar = () => {
-  const user = {
-    firstName: 'Admin',
-    lastName: 'User',
-    imageUrl: assets.profile,
-  }
-  const adminNavlinks = [
-    { name: 'Dashboard', path: '/admin', icon: LayoutDashboardIcon},
-    { name: 'Add Shows', path: '/admin/add-shows', icon: PlusSquareIcon},
-    { name: 'List Shows', path: '/admin/list-shows', icon: ListIcon},
-    { name: 'List Bookings', path: '/admin/list-bookings', icon: ListCollapseIcon},
-  ]
-  return (
-    <div className=' h-[calc(100vh-64px)] md:flex flex-col items-center pt-8 max-w-13 md:max-w-60 w-full border-r border-gray-300/20 text-sm '>
-      <img src={user.imageUrl} alt="sidebar" className=" h-9 md:h-14 w-9 md:w-14 rounded-full mx-auto " />
-      <p className=" mt-2 text-base max-md:hidden">
-        {user.firstName} {user.lastName}
-      </p>
-      <div className=" w-full">
-        {
-          adminNavlinks.map((link, index) => (
-            <NavLink key={index} end to={link.path} className={ ({ isActive }) => `relative flex items-center max-md:justify-center gap-2 w-full py-2.5 min-md:pl-10   first:mt-6 text-gray-400 ${ isActive && 'bg-primary/15 text-primary group'}`}>
-                {( { isActive } ) =>(
+const desktopLink = ({ isActive }) =>
+  `group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+    isActive ? 'bg-white/[0.08] text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+  }`;
+
+const tabLink = ({ isActive }) =>
+  `flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+    isActive ? 'text-white' : 'text-zinc-500 hover:text-zinc-200'
+  }`;
+
+const SideBar = () => (
+  <>
+    {/* Desktop: fixed rail with the primary navigation. */}
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-white/10 bg-zinc-950 lg:flex">
+      <div className="flex h-16 items-center border-b border-white/10 px-5">
+        <Link to="/admin" aria-label="QuickShow admin home">
+          <img src={assets.logo} alt="QuickShow" className="h-7 w-auto" />
+        </Link>
+      </div>
+      <nav aria-label="Admin" className="flex-1 px-3 py-4">
+        <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500">Manage</p>
+        <ul className="space-y-1">
+          {adminNav.map((link) => (
+            <li key={link.path}>
+              <NavLink end to={link.path} className={desktopLink}>
+                {({ isActive }) => (
                   <>
-                  <link.icon className=' w-5 h-5'/>
-                  <p className=" max-md:hidden">
-                    {link.name}
-                  </p>
-                  <span className={`w-1.5 h-10 rounded-l right-0 absolute ${isActive && 'bg-primary'}`}></span>
-
+                    {isActive && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" />}
+                    <link.icon size={18} weight={isActive ? 'fill' : 'regular'} className={isActive ? 'text-primary' : ''} aria-hidden="true" />
+                    {link.label}
                   </>
                 )}
-            </NavLink>
+              </NavLink>
+            </li>
           ))}
+        </ul>
+      </nav>
+      <div className="border-t border-white/10 p-3">
+        <Link
+          to="/"
+          className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-100"
+        >
+          <ArrowSquareOut size={18} aria-hidden="true" />
+          Back to site
+        </Link>
       </div>
+    </aside>
 
-    </div>
-  )
-}
+    {/* Below lg: tab bar pinned to the bottom, within thumb reach. */}
+    <nav
+      aria-label="Admin"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+    >
+      <ul className="grid grid-cols-4">
+        {adminNav.map((link) => (
+          <li key={link.path}>
+            <NavLink end to={link.path} className={tabLink}>
+              {({ isActive }) => (
+                <>
+                  <link.icon size={22} weight={isActive ? 'fill' : 'regular'} className={isActive ? 'text-primary' : ''} aria-hidden="true" />
+                  {link.short}
+                </>
+              )}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </>
+);
 
-export default SideBar
+export default SideBar;
