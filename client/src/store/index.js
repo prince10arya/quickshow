@@ -17,6 +17,8 @@ export const store = configureStore({
 // Root Selectors
 export const selectUser = (state) => state.auth.user;
 export const selectIsAdmin = (state) => state.auth.isAdmin;
+export const selectAdminStatus = (state) => state.auth.adminStatus;
+export const selectAuthReady = (state) => state.auth.isBootstrapped;
 export const selectAuthStatus = (state) => state.auth.status;
 export const selectShows = (state) => state.shows.shows;
 export const selectShowsStatus = (state) => state.shows.status;

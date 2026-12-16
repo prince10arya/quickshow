@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect } from 'react';
 import axios from 'axios';
-import { useLocation, useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import { withAuthHeader } from '../services/token.js';
 import { useAppDispatch, useAppSelector } from '../store/hooks.js';
 import {
@@ -14,6 +13,8 @@ import {
 import { fetchShows } from '../store/slices/showsSlice.js';
 import { clearFavorites, fetchFavorites } from '../store/slices/favoritesSlice.js';
 import {
+  selectAdminStatus,
+  selectAuthReady,
   selectFavorites,
   selectIsAdmin,
   selectShows,
@@ -28,10 +29,11 @@ export const AppContext = createContext(null);
 export const AppProvider = ({ children }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const user = useAppSelector(selectUser);
   const isAdmin = useAppSelector(selectIsAdmin);
+  const adminStatus = useAppSelector(selectAdminStatus);
+  const authReady = useAppSelector(selectAuthReady);
   const shows = useAppSelector(selectShows);
   const favoriteMovies = useAppSelector(selectFavorites);
 
@@ -53,19 +55,15 @@ export const AppProvider = ({ children }) => {
 
   // ── Admin verification ────────────────────────────────────────────────
 
+  // Confirms the role with the server. The result lands in `adminStatus`; the /admin layout renders the
+  // matching UI (skeleton, dashboard, 403 page or retry), so nothing is redirected from here.
   const fetchIsAdmin = useCallback(async () => {
     try {
-      const result = await dispatch(checkAdmin()).unwrap();
-      return result;
-    } catch (error) {
-      if (location.pathname.startsWith('/admin')) {
-        navigate('/');
-        toast.error('Not authorized to view this page.');
-      }
-      console.error(error)
+      return await dispatch(checkAdmin()).unwrap();
+    } catch {
       return false;
     }
-  }, [dispatch, location.pathname, navigate]);
+  }, [dispatch]);
 
   // ── Data fetchers ─────────────────────────────────────────────────────
 
@@ -95,6 +93,8 @@ export const AppProvider = ({ children }) => {
     user,
     navigate,
     isAdmin,
+    adminStatus,
+    authReady,
     shows,
     favoriteMovies,
     fetchFavouriteMovie,

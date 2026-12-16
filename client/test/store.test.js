@@ -93,3 +93,36 @@ test('Redux Toolkit: chatSlice handles messages, widgets, and conversationId per
   assert.equal(store.getState().chat.conversationId, null);
 });
 
+test('Redux Toolkit: authSlice tracks adminStatus for the /admin gate', async () => {
+  const { checkAdmin } = await import('../src/store/slices/authSlice.js');
+  const store = configureStore({ reducer: { auth: authReducer } });
+  const status = () => store.getState().auth.adminStatus;
+
+  assert.equal(status(), 'idle');
+
+  store.dispatch(setUser({ _id: 'u2', name: 'Regular', role: 'user' }));
+  assert.equal(status(), 'denied');
+
+  store.dispatch(setUser({ _id: 'u1', name: 'Ada', role: 'admin' }));
+  assert.equal(status(), 'admin');
+
+  // A verified admin never drops back to "checking" while the server re-confirms the role.
+  store.dispatch({ type: checkAdmin.pending.type });
+  assert.equal(status(), 'admin');
+
+  store.dispatch({ type: checkAdmin.rejected.type, payload: { status: 403, message: 'Forbidden' } });
+  assert.equal(status(), 'denied');
+  assert.equal(store.getState().auth.isAdmin, false);
+
+  store.dispatch({ type: checkAdmin.pending.type });
+  assert.equal(status(), 'checking');
+
+  store.dispatch({ type: checkAdmin.rejected.type, payload: { status: null, message: 'Network Error' } });
+  assert.equal(status(), 'error');
+
+  store.dispatch({ type: checkAdmin.fulfilled.type, payload: true });
+  assert.equal(status(), 'admin');
+
+  store.dispatch(clearAuth());
+  assert.equal(status(), 'idle');
+});

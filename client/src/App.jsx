@@ -1,5 +1,5 @@
 import Navbar from './components/Navbar';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
 import Movies from './pages/Movies';
 import MovieDetails from './pages/MovieDetails';
@@ -23,13 +23,15 @@ import CookieConsentToast from './components/CookieConsentToast';
 
 const App = () => {
   const isAdminRoute = useLocation().pathname.startsWith('/admin');
-  const { user } = useAppContext();
+  const { adminStatus } = useAppContext();
+  // The admin shell replaces the site chrome. A signed-in non-admin sees the 403 page inside the normal chrome instead.
+  const hideSiteChrome = isAdminRoute && adminStatus !== 'denied';
 
   return (
     <>
       <Toaster />
       <CookieConsentToast />
-      {!isAdminRoute && <Navbar />}
+      {!hideSiteChrome && <Navbar />}
       <Routes>
         <Route path='/' element={<Home />} />
         <Route path='/movies' element={<Movies />} />
@@ -42,15 +44,16 @@ const App = () => {
         <Route path='/payment/:bookingId' element={<DummyPayment />} />
         <Route path='/login' element={<Login />} />
         <Route path='/loading/:nextUrl' element={<Loading />} />
-        <Route path='/admin/*' element={user ? <Layout /> : <Login redirectTo='/admin' />}>
+        <Route path='/admin/*' element={<Layout />}>
           <Route index element={<DashBoard />} />
           <Route path='list-shows' element={<ListShow />} />
           <Route path='add-shows' element={<AddShow />} />
           <Route path='list-bookings' element={<ListBookings />} />
+          <Route path='*' element={<Navigate to='/admin' replace />} />
         </Route>
       </Routes>
-      {!isAdminRoute && <ChatLauncher />}
-      {!isAdminRoute && <Footer />}
+      {!hideSiteChrome && <ChatLauncher />}
+      {!hideSiteChrome && <Footer />}
     </>
   );
 };
