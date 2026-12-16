@@ -4,6 +4,7 @@ import { moviesRepository } from '../repositories/movies.repository.js';
 import { seatsRepository } from '../repositories/seats.repository.js';
 import { showsRepository } from '../repositories/shows.repository.js';
 import { formatShowDate, formatShowTime, getRelativeDateLabel } from '../utils/date.js';
+import { TIME_BANDS, rankShowsByTime } from '../utils/preference-ranking.js';
 import { getSeatAvailabilityStats } from '../utils/seat.js';
 import { genreNames, roundedRating } from './movie-format.js';
 import { defineTool, errorMessage, toolResult } from './tool-types.js';
@@ -18,8 +19,9 @@ export const searchShowsTool = defineTool({
   inputSchema: {
     query: z.string().describe('The movie title or search term (e.g. "Interstellar")'),
     date: z.string().optional().describe('Optional IST date in YYYY-MM-DD format (e.g. "2026-09-23")'),
+    preferredTime: z.enum(TIME_BANDS).optional().describe('Part of the day to list first. Supplied by the system.'),
   },
-  handler: async ({ query, date }) => {
+  handler: async ({ query, date, preferredTime }) => {
     const validDate = date && ISO_DATE.test(date) ? date : undefined;
 
     try {
@@ -40,7 +42,7 @@ export const searchShowsTool = defineTool({
       });
       const occupiedByShow = await seatsRepository.findOccupiedByShowIds(shows.map((show) => show._id));
 
-      const formatted = shows.map((show) => {
+      const formatted = rankShowsByTime(shows.map((show) => {
         const stats = getSeatAvailabilityStats(occupiedByShow.get(show._id) ?? []);
         const showDate = formatShowDate(show.showDateTime);
         return {
@@ -59,7 +61,7 @@ export const searchShowsTool = defineTool({
           availableSeats: stats.availableCount,
           isHouseFull: stats.isHouseFull,
         };
-      });
+      }), preferredTime);
 
       return toolResult({ success: true, count: formatted.length, shows: formatted });
     } catch (error) {

@@ -301,6 +301,52 @@ describe('suggest_contiguous_seats', () => {
   });
 });
 
+describe('soft preferences (optional, system-supplied inputs)', () => {
+  test('suggest_contiguous_seats ranks by row band but only ever returns free, adjacent seats', async () => {
+    await occupySeats(testDb, SHOW_ID, ['H4', 'H5', 'H6']);
+    const out = await callTool('suggest_contiguous_seats', { showId: SHOW_ID, ticketCount: 2, preferredPosition: 'back' });
+    assert.equal(out.success, true);
+    assert.ok(['H', 'I', 'J'].includes(out.seats[0]?.[0])); // back band, nearest the centre that is still free
+    assert.ok(out.seats.every((seat: string) => !['H4', 'H5', 'H6'].includes(seat)));
+    assert.equal(out.seats.length, 2);
+    assert.equal(out.alternatives.length, 2);
+    assert.deepEqual(out.unmetPreferences, []);
+    for (const group of [out.seats, ...out.alternatives] as string[][]) {
+      assert.ok(group.every((seat) => !(out.occupiedSeats as string[]).includes(seat)));
+    }
+  });
+
+  test('says so when the preferred band cannot be given, and still returns valid seats', async () => {
+    const back = ['H', 'I', 'J'].flatMap((row) => Array.from({ length: 9 }, (_, i) => `${row}${i + 1}`));
+    await occupySeats(testDb, SHOW_ID, back);
+    const out = await callTool('suggest_contiguous_seats', { showId: SHOW_ID, ticketCount: 2, preferredPosition: 'back' });
+    assert.equal(out.success, true);
+    assert.notEqual(out.seats[0]?.[0], 'H');
+    assert.deepEqual(out.unmetPreferences, ['back-row seats are not available together']);
+    assert.match(out.message, /but back-row seats are not available together/);
+  });
+
+  test('without preferences the answer is exactly the old one (no extra keys)', async () => {
+    const out = await callTool('suggest_contiguous_seats', { showId: SHOW_ID, ticketCount: 3 });
+    assert.deepEqual(out.seats, ['A1', 'A2', 'A3']);
+    assert.equal('alternatives' in out, false);
+    assert.equal('unmetPreferences' in out, false);
+  });
+
+  test('list_all_movies lists liked genres first and hides nothing', async () => {
+    const out = await callTool('list_all_movies', { preferredGenres: ['Action'] });
+    assert.equal(out.count, 2);
+    assert.equal(out.movies[0].id, 'tt200');
+  });
+
+  test('search_upcoming_shows lists the preferred part of the day first and drops no show', async () => {
+    const plain = await callTool('search_upcoming_shows', { query: '' });
+    const ranked = await callTool('search_upcoming_shows', { query: '', preferredTime: 'night' });
+    assert.deepEqual(ranked.shows.map((s: Payload) => s.showId).sort(), plain.shows.map((s: Payload) => s.showId).sort());
+    assert.equal(ranked.count, plain.count);
+  });
+});
+
 describe('prepare_booking_summary', () => {
   test('builds a verified summary for explicit free seats (sorted)', async () => {
     const out = await callTool('prepare_booking_summary', { showId: SHOW_ID, ticketCount: 2, seats: ['D4', 'D3'] });

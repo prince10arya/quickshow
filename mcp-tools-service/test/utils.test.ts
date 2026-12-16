@@ -71,3 +71,72 @@ test('getSeatAvailabilityStats counts occupied seats of 90', () => {
   assert.equal(full.availableCount, 0);
   assert.equal(full.isHouseFull, true);
 });
+
+// --- soft-preference ordering --------------------------------------------------------------
+
+test('without preferences the natural order is kept and matches findContiguousSeats', async () => {
+  const ranking = await import('../src/utils/preference-ranking.js');
+  const occupied = ['A2', 'A3'];
+  const ranked = ranking.rankContiguousGroups(occupied, 3);
+  assert.deepEqual(ranked.groups[0], seatUtils.findContiguousSeats(occupied, 3));
+  assert.deepEqual(ranked.unmet, []);
+  assert.deepEqual(ranking.rankContiguousGroups(occupied, 3, { avoidPositions: [] }).groups, ranked.groups);
+});
+
+test('a preferred row band comes first, and within it the groups nearest the centre', async () => {
+  const { rankContiguousGroups } = await import('../src/utils/preference-ranking.js');
+  const back = rankContiguousGroups([], 2, { preferredPosition: 'back' });
+  assert.deepEqual(back.groups[0], ['H4', 'H5']);
+  assert.ok(back.groups.slice(0, 20).every((g) => ['H', 'I', 'J'].includes(g[0]?.[0] ?? '')));
+  assert.deepEqual(back.unmet, []);
+  assert.deepEqual(rankContiguousGroups([], 1, { preferredPosition: 'front' }).groups[0], ['A5']);
+});
+
+test('preferred seats are never offered when taken, and the shortfall is reported', async () => {
+  const { rankContiguousGroups } = await import('../src/utils/preference-ranking.js');
+  const backRows = ['H', 'I', 'J'].flatMap((row) => Array.from({ length: 9 }, (_, i) => `${row}${i + 1}`));
+  const ranked = rankContiguousGroups(backRows, 2, { preferredPosition: 'back' });
+  assert.ok(ranked.groups.length > 0);
+  assert.ok(ranked.groups.every((g) => g.every((s) => !backRows.includes(s))));
+  assert.deepEqual(ranked.unmet, ['back-row seats are not available together']);
+});
+
+test('an avoided band goes last, and is only reported when nothing else is left', async () => {
+  const { rankContiguousGroups } = await import('../src/utils/preference-ranking.js');
+  const ranked = rankContiguousGroups([], 2, { avoidPositions: ['front'] });
+  assert.notEqual(ranked.groups[0]?.[0]?.[0], 'A');
+  assert.ok(['A', 'B', 'C'].includes(ranked.groups.at(-1)?.[0]?.[0] ?? ''));
+  const nonFront = ['D', 'E', 'F', 'G', 'H', 'I', 'J'].flatMap((row) => Array.from({ length: 9 }, (_, i) => `${row}${i + 1}`));
+  const onlyFront = rankContiguousGroups(nonFront, 2, { avoidPositions: ['front'] });
+  assert.deepEqual(onlyFront.unmet, ['only front-row seats are available together']);
+});
+
+test('no valid group means no ranking invented', async () => {
+  const { rankContiguousGroups } = await import('../src/utils/preference-ranking.js');
+  const everyOther = 'ABCDEFGHIJ'.split('').flatMap((row) => ['2', '4', '6', '8'].map((n) => `${row}${n}`));
+  assert.deepEqual(rankContiguousGroups(everyOther, 2, { preferredPosition: 'back' }), { groups: [], unmet: [] });
+});
+
+test('movies are ordered by genre, never hidden, with aliases understood', async () => {
+  const { rankMoviesByGenre } = await import('../src/utils/preference-ranking.js');
+  const movies = [
+    { id: 1, genres: ['Drama'] },
+    { id: 2, genres: ['Horror'] },
+    { id: 3, genres: ['Science Fiction', 'Action'] },
+    { id: 4, genres: ['Comedy'] },
+  ];
+  assert.deepEqual(rankMoviesByGenre(movies, ['sci-fi'], ['horror']).map((m) => m.id), [3, 1, 4, 2]);
+  assert.deepEqual(rankMoviesByGenre(movies).map((m) => m.id), [1, 2, 3, 4]);
+  assert.equal(rankMoviesByGenre(movies, ['sci-fi'], ['horror']).length, 4);
+  assert.deepEqual(rankMoviesByGenre([{ id: 9, genres: ['Horror', 'Comedy'] }, ...movies], ['comedy'], ['horror']).map((m) => m.id), [9, 4, 1, 3, 2]);
+});
+
+test('shows in the preferred part of the day come first, chronological inside each group', async () => {
+  const { rankShowsByTime, timeBand } = await import('../src/utils/preference-ranking.js');
+  assert.deepEqual([4, 5, 11, 12, 16, 17, 20, 21, 0].map(timeBand), ['night', 'morning', 'morning', 'afternoon', 'afternoon', 'evening', 'evening', 'night', 'night']);
+  // IST is UTC+5:30: 04:30Z = 10:00 morning, 08:30Z = 14:00 afternoon, 13:30Z = 19:00 evening, 14:30Z = 20:00 evening
+  const shows = ['2026-12-16T04:30:00Z', '2026-12-16T08:30:00Z', '2026-12-16T13:30:00Z', '2026-12-16T14:30:00Z'].map((startsAt, id) => ({ id, startsAt }));
+  assert.deepEqual(rankShowsByTime(shows, 'evening').map((s) => s.id), [2, 3, 0, 1]);
+  assert.deepEqual(rankShowsByTime(shows).map((s) => s.id), [0, 1, 2, 3]);
+  assert.deepEqual(rankShowsByTime(shows, 'night').map((s) => s.id), [0, 1, 2, 3]);
+});
