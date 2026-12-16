@@ -95,6 +95,10 @@ export const bookingSessionsTable = pgTable(
     selectedSeats: text('selected_seats').array().notNull().default(sql`'{}'::text[]`),
     status: bookingSessionStatusEnum('status').notNull().default('browsing'),
     version: integer('version').notNull().default(1), // optimistic lock
+    // Working memory beyond the selection itself (see booking-session.types.ts `BookingSlots`).
+    slots: jsonb('slots').notNull().default(sql`'{}'::jsonb`),
+    temporaryPreferences: jsonb('temporary_preferences').notNull().default(sql`'[]'::jsonb`),
+    pendingConfirmation: jsonb('pending_confirmation'),
     expiresAt: ts('expires_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
