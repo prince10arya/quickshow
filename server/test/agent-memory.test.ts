@@ -358,7 +358,7 @@ describe('MemoryVectorStore', () => {
 });
 
 describe('userPreferenceRepository', () => {
-  test('upsert inserts then updates the same (user_id, key) row via ON CONFLICT', async () => {
+  test('upsert inserts then updates the same (user_id, key, value, polarity) row via ON CONFLICT', async () => {
     const first = await userPreferenceRepository.upsertPreference({
       userId: userA,
       key: 'preferred_format',
@@ -368,22 +368,69 @@ describe('userPreferenceRepository', () => {
     assert.equal(first.value, 'IMAX');
     assert.equal(first.source, 'explicit');
     assert.equal(first.confidence, 1);
+    assert.equal(first.polarity, 'positive');
+    assert.equal(first.status, 'active');
+    assert.ok(first.lastConfirmedAt instanceof Date);
 
     await new Promise((resolve) => setTimeout(resolve, 5));
     const second = await userPreferenceRepository.upsertPreference({
       userId: userA,
       key: 'preferred_format',
-      value: '4DX',
+      value: 'IMAX',
       confidence: 0.9,
     });
     assert.ok(second);
     assert.equal(second._id, first._id);
-    assert.equal(second.value, '4DX');
     assert.ok(Math.abs(second.confidence - 0.9) < 1e-6);
     assert.ok(second.updatedAt.getTime() > first.updatedAt.getTime());
     assert.equal(second.createdAt.getTime(), first.createdAt.getTime());
 
     assert.equal(await countRows('user_preferences'), 1);
+  });
+
+  test('a new value for a single-valued key retires the old one and keeps it as history', async () => {
+    const { upsertPreference, getUserPreferences, getPreference } = userPreferenceRepository;
+    const imax = await upsertPreference({ userId: userA, key: 'preferred_format', value: 'IMAX' });
+    const fourDx = await upsertPreference({ userId: userA, key: 'preferred_format', value: '4DX' });
+    assert.notEqual(fourDx?._id, imax?._id);
+
+    assert.equal((await getPreference(userA, 'preferred_format'))?.value, '4DX');
+    assert.deepEqual((await getUserPreferences(userA)).map((p) => p.value), ['4DX']);
+    const all = await getUserPreferences(userA, { includeAll: true });
+    assert.deepEqual(all.map((p) => [p.value, p.status]).sort(), [['4DX', 'active'], ['IMAX', 'inactive']]);
+
+    // Going back to the old value reactivates its row instead of adding a duplicate.
+    const back = await upsertPreference({ userId: userA, key: 'preferred_format', value: 'IMAX' });
+    assert.equal(back?._id, imax?._id);
+    assert.equal(back?.status, 'active');
+    assert.deepEqual((await getUserPreferences(userA)).map((p) => p.value), ['IMAX']);
+    assert.equal(await countRows('user_preferences'), 2);
+  });
+
+  test('multi-valued keys keep several active values', async () => {
+    const { upsertPreference, getUserPreferences } = userPreferenceRepository;
+    await upsertPreference({ userId: userA, key: 'preferred_genre', value: 'sci-fi' });
+    await upsertPreference({ userId: userA, key: 'preferred_genre', value: 'comedy' });
+    assert.deepEqual((await getUserPreferences(userA)).map((p) => p.value).sort(), ['comedy', 'sci-fi']);
+  });
+
+  test('a dislike is a negative row, and it retires the opposite statement about the same value', async () => {
+    const { upsertPreference, getUserPreferences } = userPreferenceRepository;
+    await upsertPreference({ userId: userA, key: 'preferred_genre', value: 'horror' });
+    const dislike = await upsertPreference({ userId: userA, key: 'preferred_genre', value: 'horror', polarity: 'negative' });
+    assert.equal(dislike?.polarity, 'negative');
+    assert.deepEqual(
+      (await getUserPreferences(userA)).map((p) => [p.value, p.polarity]),
+      [['horror', 'negative']]
+    );
+
+    // Changing their mind again flips it back.
+    await upsertPreference({ userId: userA, key: 'preferred_genre', value: 'horror' });
+    assert.deepEqual(
+      (await getUserPreferences(userA)).map((p) => [p.value, p.polarity]),
+      [['horror', 'positive']]
+    );
+    assert.equal(await countRows('user_preferences'), 2);
   });
 
   test('explicit preference overrides inferred, inferred never overrides explicit', async () => {
@@ -607,10 +654,8 @@ describe('MemoryExtractor', () => {
     await extractor.extractAndPersist({ userId: userA, text: 'I only watch in 4dx' });
 
     const memories = await memoryRepository.findByUser(userA);
-    assert.deepEqual(memories.map((m) => m.content).sort(), [
-      'User prefers 4DX format movies.',
-      'User prefers IMAX format movies.',
-    ]);
+    // Repeating IMAX adds no second sentence, and switching to 4DX replaces it: memory never claims both.
+    assert.deepEqual(memories.map((m) => m.content), ['User prefers 4DX format movies.']);
     const prefs = await userPreferenceRepository.getUserPreferences(userA);
     assert.equal(prefs.length, 1);
     assert.equal(prefs[0]?.value, '4DX');

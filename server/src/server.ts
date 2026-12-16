@@ -4,6 +4,7 @@ import { closeDb, connectDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { closeMcpClient } from './modules/chat/agent/mcp-client.js';
+import { registerPreferenceLearning, whenLearningIdle } from './modules/memory/preference-learning.hooks.js';
 
 let httpServer: Server | null = null;
 let shuttingDown = false;
@@ -17,6 +18,7 @@ const shutdown = async (reason: string, exitCode: number): Promise<void> => {
   logger.info(`[server] ${reason}. Shutting down gracefully...`);
   setTimeout(() => process.exit(exitCode), FORCE_EXIT_AFTER_MS).unref();
   await new Promise<void>((resolve) => (httpServer ? httpServer.close(() => resolve()) : resolve()));
+  await whenLearningIdle();
   await closeMcpClient().catch(() => undefined);
   await closeDb().catch(() => undefined);
   process.exit(exitCode);
@@ -38,4 +40,5 @@ try {
   logger.error('[server] Could not connect to the database. Check DATABASE_URL and that the database is reachable.', error);
   process.exit(1);
 }
+registerPreferenceLearning();
 httpServer = app.listen(env.PORT, () => logger.info(`Server running on http://localhost:${env.PORT}`));

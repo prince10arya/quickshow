@@ -189,6 +189,20 @@ export const memoryRepository = {
     return result.rows.map(toScoredMemory);
   },
 
+  /** Deletes the memory with exactly this type and content, strictly scoped to userId. Returns how many were removed. */
+  async deleteByContent(
+    userId: string,
+    type: MemoryType,
+    content: string,
+    executor: DbExecutor = db
+  ): Promise<number> {
+    if (!userId || !content) return 0;
+    const result = await executor.execute(sql`
+      DELETE FROM memories WHERE user_id = ${userId}::uuid AND type = ${type}::memory_type AND content = ${content}
+    `);
+    return result.rowCount ?? 0;
+  },
+
   /** Delete a memory strictly scoped to userId. */
   async delete(memoryId: string, userId: string, executor: DbExecutor = db): Promise<boolean> {
     if (!memoryId || !userId) return false;

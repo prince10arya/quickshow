@@ -11,6 +11,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { stripeWebhookHandler } from './modules/bookings/stripe-webhook.controller.js';
 import { bookingsRouter } from './modules/bookings/bookings.routes.js';
 import { chatRouter } from './modules/chat/chat.routes.js';
+import { preferenceRouter } from './modules/memory/preference.routes.js';
 import { reservationsRouter } from './modules/reservations/reservations.routes.js';
 import { showsRouter } from './modules/shows/shows.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
@@ -37,6 +38,7 @@ export const createApp = (): Express => {
   app.use('/api/admin', adminRouter);
   app.use('/api/user', usersRouter);
   app.use('/api/chat', chatRouter);
+  app.use('/api/preferences', preferenceRouter);
 
   app.get('/', (_req, res) => {
     res.send('<h1>QuickShow API</h1>');

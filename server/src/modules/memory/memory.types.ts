@@ -1,5 +1,11 @@
 import { z } from 'zod';
 import { EMBEDDING_DIMENSIONS } from '../../db/schema/memory.schema.js';
+import {
+  PREFERENCE_POLARITIES,
+  PREFERENCE_STATUSES,
+  type PreferencePolarity,
+  type PreferenceStatus,
+} from './preference-learning.types.js';
 
 export { EMBEDDING_DIMENSIONS };
 
@@ -101,8 +107,18 @@ export interface UserPreference {
   userId: string;
   key: string;
   value: JsonValue;
+  /** `negative` means the user avoids this value (a dislike), not that the preference is unset. */
+  polarity: PreferencePolarity;
   source: DataSource;
   confidence: number;
+  /** Only `active` preferences are applied. */
+  status: PreferenceStatus;
+  positiveEvidence: number;
+  negativeEvidence: number;
+  independentCount: number;
+  lastObservedAt: Date | null;
+  lastConfirmedAt: Date | null;
+  lastCalculatedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -111,8 +127,10 @@ export const upsertPreferenceSchema = z.object({
   userId: z.string().min(1),
   key: z.string().min(1),
   value: jsonValueSchema,
+  polarity: z.enum(PREFERENCE_POLARITIES).default('positive'),
   source: z.enum(DATA_SOURCES).default('explicit'),
   confidence: scoreSchema.default(1),
+  status: z.enum(PREFERENCE_STATUSES).default('active'),
 });
 export type UpsertPreferenceInput = z.input<typeof upsertPreferenceSchema>;
 
@@ -120,6 +138,7 @@ export type UpsertPreferenceInput = z.input<typeof upsertPreferenceSchema>;
 export interface ExtractedPreference {
   key: string;
   value: string;
+  polarity: PreferencePolarity;
   source: DataSource;
   confidence: number;
 }
@@ -132,9 +151,15 @@ export interface MemoryRepositoryPort {
 }
 export interface MemoryWriterPort {
   upsertByContent(data: CreateMemoryInput): Promise<Memory>;
+  /** Optional: removes a memory that a new statement contradicts. Returns how many rows were removed. */
+  deleteByContent?(userId: string, type: MemoryType, content: string): Promise<number>;
 }
 export interface UserPreferenceRepositoryPort {
   upsertPreference(input: UpsertPreferenceInput): Promise<UserPreference | null>;
+  /** Optional: lets a changed single-valued preference retire the memory of the old value. */
+  getUserPreferences?(userId: string): Promise<UserPreference[]>;
+  /** Optional: lets a user's "forget about X" delete the saved row. */
+  deletePreferenceValue?(userId: string, key: string, value: string): Promise<UserPreference[]>;
 }
 export interface MemoryVectorStorePort {
   search(params: { userId: string; embedding?: readonly number[] | null; limit?: number }): Promise<ScoredMemory[]>;
