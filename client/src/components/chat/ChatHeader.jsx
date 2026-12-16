@@ -1,43 +1,38 @@
-import { RotateCcw, Sparkles, X } from 'lucide-react';
+import { NotePencil, Sparkle, X } from '@phosphor-icons/react';
 
-export const ChatHeader = ({ onStartNewChat, onClose }) => {
-  return (
-    <header className="flex items-center justify-between border-b border-white/10 bg-[radial-gradient(circle_at_top_right,_rgba(248,69,101,0.28),_transparent_45%)] px-5 py-4">
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary/20 text-primary shadow-sm shadow-rose-900/30">
-          <Sparkles className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 id="booking-assistant-title" className="font-semibold text-sm sm:text-base text-white">
-              QuickShow Concierge
-            </h2>
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-emerald-400/20" />
-          </div>
-          <p className="text-xs text-zinc-400">Your live AI movie guide & booking partner</p>
-        </div>
+const iconButton =
+  'grid h-9 w-9 place-items-center rounded-full text-zinc-400 transition-colors hover:bg-white/10 hover:text-white';
+
+export const ChatHeader = ({ onStartNewChat, onClose, canReset = true }) => (
+  <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/5 px-4">
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+        <Sparkle weight="fill" className="h-4.5 w-4.5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <h2 id="booking-assistant-title" className="truncate text-sm font-semibold text-white">
+          QuickShow Concierge
+        </h2>
+        <p className="truncate text-xs text-zinc-500">Find a movie, pick a show, book seats</p>
       </div>
-      <div className="flex items-center gap-1">
+    </div>
+    <div className="flex items-center">
+      {canReset && (
         <button
           type="button"
           onClick={onStartNewChat}
           aria-label="Start new chat"
-          title="Start a new conversation"
-          className="rounded-xl p-2 text-zinc-400 hover:bg-white/10 hover:text-white transition focus-visible:outline-2 focus-visible:outline-primary"
+          title="New chat"
+          className={iconButton}
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          <NotePencil className="h-4.5 w-4.5" aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close booking assistant"
-          className="rounded-xl p-2 text-zinc-400 hover:bg-white/10 hover:text-white transition focus-visible:outline-2 focus-visible:outline-primary"
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </div>
-    </header>
-  );
-};
+      )}
+      <button type="button" onClick={onClose} aria-label="Close booking assistant" className={iconButton}>
+        <X className="h-4.5 w-4.5" aria-hidden="true" />
+      </button>
+    </div>
+  </header>
+);
 
 export default ChatHeader;

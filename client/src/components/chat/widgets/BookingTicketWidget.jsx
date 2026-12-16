@@ -1,4 +1,4 @@
-import { Film, MapPin, Sparkles, Ticket } from 'lucide-react';
+import { ArrowRight, CircleNotch, MapPin } from '@phosphor-icons/react';
 
 const formatShowDateTime = (startsAt) => {
   if (!startsAt) return '';
@@ -15,90 +15,74 @@ const formatShowDateTime = (startsAt) => {
 
 export const BookingTicketWidget = ({ summary, user, paying, onProceedToPayment }) => {
   if (!summary) return null;
+  const count = summary.ticketCount ?? summary.seats?.length ?? 0;
 
   return (
-    <div className="relative mt-3 overflow-hidden rounded-3xl border border-rose-400/20 bg-gradient-to-b from-[#241a20] via-[#1a141c] to-[#141017] p-4 text-white shadow-2xl shadow-black/80">
-      {/* Decorative Ticket Perforation Dots on Sides */}
-      <div className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[#09090b] border-r border-rose-400/20" />
-      <div className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[#09090b] border-l border-rose-400/20" />
-
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-dashed border-white/15 pb-3">
-        <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary/20 text-primary">
-            <Ticket className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-rose-300">QuickShow Pass</h4>
-            <p className="text-[11px] text-zinc-400">Verified Booking Draft</p>
-          </div>
+    <section aria-label="Booking summary" className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
+      <div className="flex gap-3 p-4">
+        {summary.movie?.poster && (
+          <img src={summary.movie.poster} alt="" className="h-20 w-14 shrink-0 rounded-lg object-cover" />
+        )}
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-zinc-500">Booking summary</p>
+          <h4 className="mt-0.5 truncate text-base font-semibold text-white">{summary.movie?.title}</h4>
+          <p className="mt-1 text-sm text-zinc-300">{formatShowDateTime(summary.show?.startsAt)}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-zinc-500">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            {summary.venue || 'QuickShow Cinema'}
+          </p>
         </div>
-        <span className="flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-          <Sparkles className="h-3 w-3" /> Ready
-        </span>
       </div>
 
-      {/* Ticket Details */}
-      <div className="py-3">
-        <div className="flex gap-3">
-          {summary.movie?.poster && (
-            <img
-              src={summary.movie.poster}
-              alt={summary.movie.title}
-              className="h-20 w-14 rounded-lg object-cover shadow"
-            />
-          )}
-          <div className="flex-1">
-            <h3 className="font-bold text-sm text-white line-clamp-1">
-              {summary.movie?.title}
-            </h3>
-            <div className="mt-1 flex items-center gap-1 text-[11px] text-zinc-400">
-              <MapPin className="h-3 w-3 text-primary" />
-              <span>{summary.venue || 'QuickShow Cinema'}</span>
-            </div>
-            <p className="mt-1 text-xs text-rose-200">
-              {formatShowDateTime(summary.show?.startsAt)}
-            </p>
-          </div>
-        </div>
+      {/* Ticket perforation: notches match the panel background. */}
+      <div aria-hidden="true" className="relative h-px">
+        <span className="absolute inset-x-4 top-0 border-t border-dashed border-white/15" />
+        <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rounded-full border border-white/10 bg-zinc-950" />
+        <span className="absolute top-1/2 -right-2 h-4 w-4 -translate-y-1/2 rounded-full border border-white/10 bg-zinc-950" />
+      </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/40 px-3 py-2 text-xs">
-          <div>
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">Reserved Seats</span>
-            <div className="flex gap-1.5 mt-0.5">
+      <div className="p-4">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-zinc-500">
+              {count} {count === 1 ? 'seat' : 'seats'}
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
               {summary.seats?.map((seat) => (
-                <span
-                  key={seat}
-                  className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs font-bold text-amber-300"
-                >
+                <span key={seat} className="rounded-md bg-white/10 px-2 py-0.5 text-xs font-semibold text-white">
                   {seat}
                 </span>
               ))}
             </div>
           </div>
           <div className="text-right">
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
-              {summary.ticketCount} {summary.ticketCount === 1 ? 'Ticket' : 'Tickets'}
-            </span>
-            <p className="text-sm font-extrabold text-white">
-              ₹{summary.amount}
-            </p>
+            <p className="text-xs text-zinc-500">Total</p>
+            <p className="text-lg font-semibold text-white">₹{summary.amount}</p>
           </div>
         </div>
-      </div>
 
-      {/* Action Button */}
-      <div className="border-t border-dashed border-white/15 pt-3">
         <button
           type="button"
           disabled={paying}
           onClick={() => onProceedToPayment(summary)}
-          className="w-full rounded-2xl bg-primary py-3 text-xs font-bold text-white shadow-lg shadow-rose-900/40 transition hover:bg-primary-dull active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary mt-4 h-11 w-full text-sm"
         >
-          {paying ? 'Opening payment gateway…' : user ? 'Proceed to Checkout →' : 'Sign in to Checkout'}
+          {paying ? (
+            <>
+              <CircleNotch className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Opening payment…
+            </>
+          ) : user ? (
+            <>
+              Proceed to checkout
+              <ArrowRight weight="bold" className="h-4 w-4" aria-hidden="true" />
+            </>
+          ) : (
+            'Log in to check out'
+          )}
         </button>
       </div>
-    </div>
+    </section>
   );
 };
 

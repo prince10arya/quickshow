@@ -1,83 +1,61 @@
-import { Calendar, Film, Star } from 'lucide-react';
+import { FilmSlate, Star } from '@phosphor-icons/react';
 
 export const MovieGridWidget = ({ widget, onSelectPrompt }) => {
   const movies = widget?.movies || [];
   if (!movies.length) return null;
 
   return (
-    <div className="mt-3 w-full space-y-2">
-      <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-zinc-400">
-        <span className="flex items-center gap-1.5">
-          <Film className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          {widget.genre ? `${widget.genre} Movies` : 'Featured Movies'}
-        </span>
-        <span className="text-[11px] text-zinc-500">{movies.length} titles</span>
-      </div>
+    <section className="w-full">
+      <h4 className="mb-2.5 flex items-baseline justify-between text-sm font-medium text-white">
+        {widget.genre ? `${widget.genre} movies` : 'Now showing'}
+        <span className="text-xs font-normal text-zinc-500">{movies.length} titles</span>
+      </h4>
 
-      <div className="flex gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar scroll-smooth">
+      <ul className="no-scrollbar flex snap-x gap-3 overflow-x-auto pb-1">
         {movies.map((movie) => (
-          <div
-            key={movie.id}
-            className="group relative flex w-40 flex-shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/80 p-2 shadow-lg transition hover:border-primary/50 hover:bg-zinc-900"
-          >
-            {/* Poster Thumbnail */}
-            <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-zinc-800">
+          <li key={movie.id} className="flex w-32 shrink-0 snap-start flex-col">
+            <button
+              type="button"
+              onClick={() => onSelectPrompt(`Tell me more about the movie ${movie.title}`)}
+              className="group relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-zinc-900 text-left"
+              aria-label={`Details for ${movie.title}`}
+            >
               {movie.poster ? (
                 <img
                   src={movie.poster}
-                  alt={movie.title}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  alt=""
                   loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-300 ease-(--ease-out-strong) group-hover:scale-[1.04]"
                 />
               ) : (
-                <div className="grid h-full place-items-center text-zinc-600">
-                  <Film className="h-8 w-8" />
-                </div>
+                <span className="grid h-full place-items-center text-zinc-700">
+                  <FilmSlate className="h-8 w-8" aria-hidden="true" />
+                </span>
               )}
               {movie.rating && (
-                <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-bold text-amber-300 backdrop-blur-md">
-                  <Star className="h-2.5 w-2.5 fill-amber-300 text-amber-300" />
+                <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-zinc-950/80 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
+                  <Star weight="fill" className="h-3 w-3 text-primary" aria-hidden="true" />
                   {movie.rating}
                 </span>
               )}
-            </div>
+            </button>
 
-            {/* Movie Info */}
-            <div className="mt-2 flex flex-1 flex-col justify-between">
-              <div>
-                <h4 className="line-clamp-1 text-xs font-semibold text-white group-hover:text-primary">
-                  {movie.title}
-                </h4>
-                {movie.genres?.length > 0 && (
-                  <p className="mt-0.5 line-clamp-1 text-[10px] text-zinc-400">
-                    {movie.genres.join(' • ')}
-                  </p>
-                )}
-              </div>
+            <p className="mt-2 truncate text-sm font-medium text-white">{movie.title}</p>
+            {movie.genres?.length > 0 && (
+              <p className="truncate text-xs text-zinc-500">{movie.genres.slice(0, 2).join(', ')}</p>
+            )}
 
-              {/* Quick Actions */}
-              <div className="mt-2.5 flex flex-col gap-1">
-                <button
-                  type="button"
-                  onClick={() => onSelectPrompt(`Show showtimes for ${movie.title}`)}
-                  className="flex w-full items-center justify-center gap-1 rounded-lg bg-primary/20 py-1.5 text-[11px] font-semibold text-rose-200 transition hover:bg-primary hover:text-white"
-                >
-                  <Calendar className="h-3 w-3" />
-                  Showtimes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectPrompt(`Tell me more about the movie ${movie.title}`)}
-                  className="w-full text-center text-[10px] text-zinc-400 hover:text-white transition py-0.5"
-                >
-                  Details
-                </button>
-              </div>
-            </div>
-          </div>
+            <button
+              type="button"
+              onClick={() => onSelectPrompt(`Show showtimes for ${movie.title}`)}
+              className="btn-ghost mt-2.5 h-8 w-full text-xs"
+            >
+              Showtimes
+            </button>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 };
 

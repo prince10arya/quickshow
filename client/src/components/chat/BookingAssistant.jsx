@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
+import { WarningCircle } from '@phosphor-icons/react';
 import { useAppContext } from '../../context/AppContext';
 import ChatHeader from './ChatHeader';
 import ChatInput from './ChatInput';
 import ChatMessageList from './ChatMessageList';
 import BookingProgress from './BookingProgress/BookingProgress';
-import AgentThinking from './AgentThinking/AgentThinking';
 import { useChatStream } from './hooks/useChatStream';
 
 export const BookingAssistant = ({ onClose }) => {
@@ -17,7 +17,6 @@ export const BookingAssistant = ({ onClose }) => {
     sendMessage,
     abortStream,
     startNewChat,
-    // Agentic Stepper & Thinking Step Progression
     thinkingSteps,
     currentStep,
     completedSteps,
@@ -28,20 +27,16 @@ export const BookingAssistant = ({ onClose }) => {
   const [actionError, setActionError] = useState('');
   const panelRef = useRef(null);
 
-  const handleSubmit = (e) => {
-    e?.preventDefault?.();
-    const text = input.trim();
+  const send = (text) => {
     if (!text || loading) return;
     setInput('');
     setActionError('');
     sendMessage(text);
   };
 
-  const handleSelectPrompt = (prompt) => {
-    if (loading) return;
-    setInput('');
-    setActionError('');
-    sendMessage(prompt);
+  const handleSubmit = (e) => {
+    e?.preventDefault?.();
+    send(input.trim());
   };
 
   const proceedToPayment = async (summary) => {
@@ -71,7 +66,7 @@ export const BookingAssistant = ({ onClose }) => {
   const handleKeyDown = (event) => {
     if (event.key === 'Escape') return onClose();
     if (event.key !== 'Tab') return;
-    const focusable = panelRef.current?.querySelectorAll('button, textarea, [href]');
+    const focusable = panelRef.current?.querySelectorAll('button:not(:disabled), textarea, [href]');
     if (!focusable?.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -85,50 +80,46 @@ export const BookingAssistant = ({ onClose }) => {
   };
 
   const displayedError = actionError || error;
+  const hasConversation = messages.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs p-2 sm:p-5 flex items-end sm:items-center justify-end" role="presentation">
+    <div className="fixed inset-0 z-50 flex justify-end sm:p-3" role="presentation">
+      {/* Scrim: click to close; the page stays visible behind the panel on desktop. */}
+      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-zinc-950/60 sm:bg-zinc-950/40" />
+
       <section
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-assistant-title"
         onKeyDown={handleKeyDown}
-        className="flex h-[94vh] sm:h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#161218] shadow-2xl shadow-black/80"
+        className="relative flex h-dvh w-full flex-col overflow-hidden bg-zinc-950 sm:h-full sm:max-w-[440px] sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-2xl sm:shadow-black/60 motion-safe:animate-[chat-panel-in_320ms_var(--ease-out-strong)_both]"
       >
-        {/* Header */}
-        <ChatHeader onStartNewChat={startNewChat} onClose={onClose} />
+        <ChatHeader onStartNewChat={startNewChat} onClose={onClose} canReset={hasConversation} />
 
-        {/* 1. Stepper / Dynamic Booking Progress Indicator */}
-        <BookingProgress currentStep={currentStep} completedSteps={completedSteps} />
+        {hasConversation && <BookingProgress currentStep={currentStep} completedSteps={completedSteps} />}
 
-        {/* Message Feed */}
         <ChatMessageList
           messages={messages}
           activeTool={activeTool}
+          thinkingSteps={thinkingSteps}
           loading={loading}
           user={user}
           paying={paying}
           onProceedToPayment={proceedToPayment}
-          onSelectPrompt={handleSelectPrompt}
+          onSelectPrompt={send}
         />
 
-        {/* Dynamic Cinema-Domain Thinking Indicator (Thinking... -> Getting movies -> ...) */}
-        <AgentThinking thinkingSteps={thinkingSteps} loading={loading} />
-
-        {/* Error Alert */}
         {displayedError && (
-          <div className="px-4 py-1">
-            <p
-              role="alert"
-              className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
-            >
-              {displayedError}
-            </p>
-          </div>
+          <p
+            role="alert"
+            className="mx-4 mb-2 flex items-start gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-2 text-xs leading-relaxed text-rose-100"
+          >
+            <WarningCircle weight="fill" className="mt-px h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            {displayedError}
+          </p>
         )}
 
-        {/* Input */}
         <ChatInput
           input={input}
           setInput={setInput}
