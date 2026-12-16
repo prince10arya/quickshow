@@ -1,13 +1,13 @@
 ### QuickShow API Test Suite (REST Client)
 ### Compatible with VS Code REST Client extension, IntelliJ HTTP Client, etc.
 
-@baseUrl = http://localhost:3000
+@baseUrl = http://localhost:8080
 @contentType = application/json
 
 # Token will be automatically populated or can be manually pasted here after login:
-@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-@sampleMovieId = 687834
-@sampleShowId = 66e85d4bf591a27e02dfaa12
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTc0MTM1NDYsImV4cCI6MTc5ODAxODM0Niwic3ViIjoiMmU5Y2ViYzYtZTRkMy00NjMxLTgzZWItNjNmMzYyZWM1YjAyIn0.BaJ3N_KrlilgVKWD-FtVZLbPpQXnlXVPulUUki4oqJU
+@sampleMovieId = tt37593192
+@sampleShowId = 
 
 ###############################################################################
 # 1. HEALTH & BASE
