@@ -1,4 +1,5 @@
 import { logger } from '../../config/logger.js';
+import { trace } from '../../config/agent-trace.js';
 import { memoryRepository } from './memory.repository.js';
 import { memoryVectorStore } from './memory.vector-store.js';
 import {
@@ -80,6 +81,7 @@ export class MemoryRetriever {
       logger.info(
         `[Server:Memory] memory_retrieval_completed in ${Date.now() - start}ms | retrieved: ${results.length} memories`
       );
+      trace('Memory', 'retrieved', results.map(({ type, content, importance, source }) => ({ type, content, importance, source })));
       return results;
     } catch (error) {
       logger.warn(

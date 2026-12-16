@@ -57,6 +57,14 @@ export const TOOL_METADATA = {
     icon: Users,
     description: 'Locating adjacent seating for your party',
   },
+  get_my_bookings: {
+    label: 'Finding your bookings',
+    thinkingStep: 'Looking up your tickets',
+    successLabel: 'Found your bookings',
+    step: 'discover',
+    icon: Ticket,
+    description: 'Reading your own booked shows and seats',
+  },
   prepare_booking_summary: {
     label: 'Preparing booking summary',
     thinkingStep: 'Preparing ticket summary',

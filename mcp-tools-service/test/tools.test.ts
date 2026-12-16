@@ -65,7 +65,7 @@ beforeEach(async () => {
   await seedShow(testDb, { id: PAST_SHOW_ID, movieId: 'tt300', startsAt: hoursFromNow(-5), price: 100 });
 });
 
-test('registers the seven tools with their original names', () => {
+test('registers the eight tools with their original names', () => {
   assert.deepEqual(
     tools.ALL_TOOL_DEFINITIONS.map((tool) => tool.name),
     [
@@ -76,6 +76,7 @@ test('registers the seven tools with their original names', () => {
       'check_show_availability',
       'suggest_contiguous_seats',
       'prepare_booking_summary',
+      'get_my_bookings',
     ]
   );
 });
@@ -401,5 +402,82 @@ describe('prepare_booking_summary', () => {
     assert.equal(failed, true);
     await client.close();
     await server.close();
+  });
+});
+
+describe('get_my_bookings', () => {
+  const OTHER_USER_ID = '00000000-0000-4000-8000-000000000002';
+  const id = (n: number) => `00000000-0000-4000-8000-0000000000c${n}`;
+
+  const book = (n: number, { user = '00000000-0000-4000-8000-000000000001', show, seats, status, expiresInHours }: {
+    user?: string; show: string; seats: string[]; status: string; expiresInHours?: number;
+  }) =>
+    testDb.exec(`
+      INSERT INTO bookings (id, user_id, show_id, seat_ids, amount, status, expires_at)
+      VALUES ('${id(n)}', '${user}', '${show}', ARRAY[${seats.map((seat) => `'${seat}'`).join(',')}], ${seats.length * 100}, '${status}',
+        ${expiresInHours === undefined ? 'NULL' : `now() + interval '${expiresInHours} hours'`});`);
+
+  beforeEach(async () => {
+    await testDb.exec(`INSERT INTO users (id, name, email, password_hash) VALUES ('${OTHER_USER_ID}', 'Other', 'other@example.com', 'x');`);
+    await book(1, { show: OTHER_SHOW_ID, seats: ['B1'], status: 'CONFIRMED' }); // in 50h
+    await book(2, { show: SHOW_ID, seats: ['G11', 'G10'], status: 'CONFIRMED' }); // in 30h: sooner, listed first
+    await book(3, { show: PAST_SHOW_ID, seats: ['C3'], status: 'CONFIRMED' }); // already watched
+    await book(4, { show: SHOW_ID, seats: ['D1'], status: 'PAYMENT_PENDING', expiresInHours: 1 }); // still payable
+    await book(5, { show: SHOW_ID, seats: ['D2'], status: 'PAYMENT_PENDING', expiresInHours: -1 }); // payment window gone
+    await book(6, { show: SHOW_ID, seats: ['D3'], status: 'CANCELLED' });
+    await book(7, { user: OTHER_USER_ID, show: SHOW_ID, seats: ['H1'], status: 'CONFIRMED' }); // someone else's
+  });
+
+  const USER = '00000000-0000-4000-8000-000000000001';
+
+  test('asks a guest to sign in instead of listing anything', async () => {
+    for (const args of [{}, { userId: 'not-a-uuid' }]) {
+      const out = await callTool('get_my_bookings', args);
+      assert.equal(out.success, false);
+      assert.equal(out.needsLogin, true);
+      assert.deepEqual(out.bookings, []);
+    }
+  });
+
+  test('lists the next shows soonest first with their date, time, seats and amount', async () => {
+    const out = await callTool('get_my_bookings', { userId: USER });
+    assert.equal(out.success, true);
+    assert.equal(out.scope, 'upcoming');
+    // Paid and still-payable only: no past, expired, cancelled or other-user booking.
+    assert.deepEqual(out.bookings.map((b: Payload) => b.bookingId), [id(2), id(4), id(1)]);
+
+    const [next] = out.bookings as Payload[];
+    assert.equal(next?.movie.title, 'Interstellar');
+    assert.deepEqual(next?.seats, ['G10', 'G11']);
+    assert.equal(next?.ticketCount, 2);
+    assert.equal(next?.amount, 200);
+    assert.equal(next?.status, 'CONFIRMED');
+    assert.equal(next?.isUpcoming, true);
+    assert.equal(next?.payBy, null);
+    assert.match(next?.time, /^\d{2}:\d{2}$/);
+    assert.match(out.message, /Next show: Interstellar .* seats G10, G11/);
+
+    const pending = (out.bookings as Payload[]).find((b) => b.bookingId === id(4));
+    assert.equal(pending?.status, 'PAYMENT_PENDING');
+    assert.ok(pending?.payBy);
+  });
+
+  test('"past" lists watched shows and "all" puts upcoming first', async () => {
+    const past = await callTool('get_my_bookings', { userId: USER, scope: 'past' });
+    assert.deepEqual(past.bookings.map((b: Payload) => b.bookingId), [id(3)]);
+    assert.equal(past.bookings[0].isUpcoming, false);
+
+    const all = await callTool('get_my_bookings', { userId: USER, scope: 'all' });
+    assert.deepEqual(all.bookings.map((b: Payload) => b.bookingId), [id(2), id(4), id(1), id(3)]);
+  });
+
+  test("never returns another user's bookings, and says so plainly when there are none", async () => {
+    const out = await callTool('get_my_bookings', { userId: OTHER_USER_ID });
+    assert.deepEqual(out.bookings.map((b: Payload) => b.bookingId), [id(7)]);
+
+    const none = await callTool('get_my_bookings', { userId: '00000000-0000-4000-8000-0000000000ff' });
+    assert.equal(none.success, true);
+    assert.equal(none.count, 0);
+    assert.equal(none.message, 'No upcoming bookings found.');
   });
 });

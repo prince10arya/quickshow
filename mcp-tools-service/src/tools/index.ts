@@ -4,6 +4,7 @@ import { bookingSummaryTool } from './bookingSummary.tool.js';
 import { listByGenreTool } from './listByGenre.tool.js';
 import { listMoviesTool } from './listMovies.tool.js';
 import { movieDetailsTool } from './movieDetails.tool.js';
+import { myBookingsTool } from './myBookings.tool.js';
 import { searchShowsTool } from './searchShows.tool.js';
 import { showAvailabilityTool } from './showAvailability.tool.js';
 import { suggestSeatsTool } from './suggestSeats.tool.js';
@@ -17,6 +18,7 @@ export const ALL_TOOL_DEFINITIONS: readonly ToolDefinition[] = [
   showAvailabilityTool,
   suggestSeatsTool,
   bookingSummaryTool,
+  myBookingsTool,
 ];
 
 export const registerAllTools = (server: McpServer): void => {

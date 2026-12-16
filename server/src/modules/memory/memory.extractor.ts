@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { logger } from '../../config/logger.js';
+import { trace } from '../../config/agent-trace.js';
 import { bookingSessionService } from '../booking-sessions/booking-session.service.js';
 import type { TemporaryPreferenceInput } from '../booking-sessions/booking-session.service.js';
 import type { BookingSlots } from '../booking-sessions/booking-session.types.js';
@@ -109,6 +110,14 @@ export class MemoryExtractor {
       logger.info(`[Server:Memory] preference_ambiguous | user: ${shortUser(userId)} | count: ${ambiguous.length}`);
     }
 
+    trace('Memory', 'signals_parsed', {
+      text,
+      signals: parsed.signals.map(({ key, value, polarity, scope, evidence }) => ({ key, value, polarity, scope, clause: evidence })),
+      ambiguous: ambiguous.map(({ key, value, polarity }) => ({ key, value, polarity })),
+      retractions: retractions.map(({ key, value }) => ({ key, value })),
+      forOther: parsed.forOther,
+    });
+
     const session = await this.activeSession(conversationId);
     const sessionId = session?.id ?? null;
     const signals = [...parsed.signals];
@@ -123,7 +132,10 @@ export class MemoryExtractor {
     const slotUpdate: BookingSlots = {};
     if (nextPending !== pending) slotUpdate.pendingPreference = nextPending;
     if (parsed.forOther && !session?.slots?.bookingForOther) slotUpdate.bookingForOther = true;
-    if (sessionId && Object.keys(slotUpdate).length > 0) await this.updateSlots(sessionId, slotUpdate, userId);
+    if (sessionId && Object.keys(slotUpdate).length > 0) {
+      trace('Memory', 'working_memory_slots', { sessionId, pending: pending ?? null, answer, update: slotUpdate });
+      await this.updateSlots(sessionId, slotUpdate, userId);
+    }
 
     if (signals.length === 0 && retractions.length === 0) return [];
 
@@ -169,9 +181,11 @@ export class MemoryExtractor {
       logger.info(
         `[Server:Memory] memory_created | user: ${shortUser(userId)} | key: ${pref.key} | val: ${pref.value} (${pref.source}, ${pref.polarity})`
       );
+      trace('Memory', 'preference_saved', { ...pref, memory: memoryContent(signal) });
       extracted.push(pref);
     }
 
+    if (temporary.length > 0) trace('Memory', 'temporary_preferences', { sessionId, saved: sessionId !== null, temporary });
     if (temporary.length > 0 && sessionId) {
       try {
         await this.sessions.recordTemporaryPreferences(sessionId, temporary);

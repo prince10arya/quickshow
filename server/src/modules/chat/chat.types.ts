@@ -7,6 +7,7 @@ import type { BookingSummaryPayload, ChatHistoryItem } from './conversation.type
 
 export type MovieGridWidget = { type: 'movie_grid'; genre: string | null; movies: unknown[] };
 export type ShowtimesWidget = { type: 'showtimes'; shows: unknown[] };
+export type MyBookingsWidget = { type: 'my_bookings'; bookings: unknown[] };
 export type BookingSummaryWidget = { type: 'booking_summary'; bookingSummary: BookingSummaryPayload };
 export type SeatPickerWidget = {
   type: 'seat_picker';
@@ -23,7 +24,7 @@ export type SeatPickerWidget = {
   recommendationId?: string;
 };
 
-export type GenerativeWidget = MovieGridWidget | ShowtimesWidget | BookingSummaryWidget | SeatPickerWidget;
+export type GenerativeWidget = MovieGridWidget | ShowtimesWidget | MyBookingsWidget | BookingSummaryWidget | SeatPickerWidget;
 
 // --- SSE events the client reads (see client/src/components/chat/hooks/useChatStream.js) ---
 

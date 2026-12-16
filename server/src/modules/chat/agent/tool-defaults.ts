@@ -1,4 +1,5 @@
 import type { StructuredToolInterface } from '@langchain/core/tools';
+import { trace } from '../../../config/agent-trace.js';
 import type { ToolPreferenceArgs } from '../../memory/preference-tool-args.js';
 
 /** Every input the system may set on a tool. The model never chooses these: they are stripped from its calls first. */
@@ -17,25 +18,40 @@ const merge = (args: unknown, system: readonly string[], defaults: Record<string
 };
 
 /**
- * Returns the tools with the system-owned inputs set from the user's resolved preferences. The model can neither add
- * nor change them, so a preference reaches a tool only through memory the user controls.
+ * Tools that read one user's private data. The signed-in user's id is set here from the session. The model can never
+ * supply it, so it can never ask for someone else's data. A guest gets no id, and the tool then asks them to sign in.
  */
-export const withToolPreferences = (
+const USER_SCOPED_TOOLS: ReadonlySet<string> = new Set(['get_my_bookings']);
+
+const systemInputsFor = (name: string, preferences: ToolPreferenceArgs, userId: string | null | undefined) => {
+  if (USER_SCOPED_TOOLS.has(name)) return { system: ['userId'], defaults: userId ? { userId } : undefined };
+  const system = SYSTEM_INPUTS[name as keyof ToolPreferenceArgs];
+  if (!system) return null;
+  return { system, defaults: preferences[name as keyof ToolPreferenceArgs] as Record<string, unknown> | undefined };
+};
+
+/**
+ * Returns the tools with the system-owned inputs set from the user's resolved preferences and the signed-in user's id.
+ * The model can neither add nor change them, so a preference reaches a tool only through memory the user controls.
+ */
+export const withSystemInputs = (
   tools: readonly StructuredToolInterface[],
-  preferences: ToolPreferenceArgs
+  preferences: ToolPreferenceArgs,
+  userId?: string | null
 ): StructuredToolInterface[] =>
   tools.map((tool) => {
-    const system = SYSTEM_INPUTS[tool.name as keyof ToolPreferenceArgs];
-    if (!system) return tool;
-    const defaults = preferences[tool.name as keyof ToolPreferenceArgs] as Record<string, unknown> | undefined;
+    const inputs = systemInputsFor(tool.name, preferences, userId);
+    if (!inputs) return tool;
+    const { system, defaults } = inputs;
     return new Proxy(tool, {
       get(target, property, receiver) {
         if (property !== 'invoke') return Reflect.get(target, property, receiver);
-        return (input: unknown, config?: unknown) =>
-          target.invoke(
-            (isToolCall(input) ? { ...input, args: merge(input.args, system, defaults) } : merge(input, system, defaults)) as never,
-            config as never
-          );
+        return (input: unknown, config?: unknown) => {
+          const modelArgs = isToolCall(input) ? input.args : input;
+          const finalArgs = merge(modelArgs, system, defaults);
+          trace('Tool', 'system_inputs', { tool: tool.name, modelArgs, injected: defaults ?? null, finalArgs });
+          return target.invoke((isToolCall(input) ? { ...input, args: finalArgs } : finalArgs) as never, config as never);
+        };
       },
     });
   });

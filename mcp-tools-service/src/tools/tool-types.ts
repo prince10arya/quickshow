@@ -35,7 +35,8 @@ export interface ToolDefinition {
 }
 
 const summarize = (payload: ToolPayload): string => {
-  const { movies, shows, bookingSummary, seats, show, movie, message } = payload;
+  const { movies, shows, bookings, bookingSummary, seats, show, movie, message } = payload;
+  if (Array.isArray(bookings)) return `found ${bookings.length} bookings`;
   if (Array.isArray(movies)) return `found ${movies.length} movies`;
   if (Array.isArray(shows)) return `found ${shows.length} shows`;
   if (bookingSummary) return 'booking summary prepared';

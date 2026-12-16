@@ -3,6 +3,7 @@ import { Sparkle } from '@phosphor-icons/react';
 import BookingTicketWidget from './widgets/BookingTicketWidget';
 import GenreChipsWidget from './widgets/GenreChipsWidget';
 import MovieGridWidget from './widgets/MovieGridWidget';
+import MyBookingsWidget from './widgets/MyBookingsWidget';
 import SeatPickerWidget from './widgets/SeatPickerWidget';
 import ShowtimesWidget from './widgets/ShowtimesWidget';
 import ToolThinkingWidget from './widgets/ToolThinkingWidget';
@@ -79,6 +80,8 @@ export const ChatMessageList = ({
         return <MovieGridWidget key={key} widget={widget} onSelectPrompt={onSelectPrompt} />;
       case 'showtimes':
         return <ShowtimesWidget key={key} widget={widget} onSelectPrompt={onSelectPrompt} />;
+      case 'my_bookings':
+        return <MyBookingsWidget key={key} widget={widget} />;
       case 'seat_picker':
         return <SeatPickerWidget key={key} widget={widget} onSelectPrompt={onSelectPrompt} />;
       default:

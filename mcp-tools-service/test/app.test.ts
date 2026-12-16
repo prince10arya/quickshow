@@ -26,14 +26,14 @@ after(async () => {
   await (await import('../src/config/db.js')).closeDb();
 });
 
-test('GET /health reports the seven tools', async () => {
+test('GET /health reports the eight tools', async () => {
   const response = await fetch(`${baseUrl}/health`);
   assert.equal(response.status, 200);
   const body = (await response.json()) as Record<string, unknown>;
   assert.equal(body.status, 'healthy');
   assert.equal(body.service, 'quickshow-mcp-tools');
   assert.equal(body.transport, 'sse');
-  assert.equal(body.toolCount, 7);
+  assert.equal(body.toolCount, 8);
   assert.deepEqual(body.tools, [
     'list_all_movies',
     'list_movies_by_genre',
@@ -42,6 +42,7 @@ test('GET /health reports the seven tools', async () => {
     'check_show_availability',
     'suggest_contiguous_seats',
     'prepare_booking_summary',
+    'get_my_bookings',
   ]);
   assert.ok(!Number.isNaN(Date.parse(String(body.timestamp))));
 });
@@ -65,7 +66,7 @@ test('SSE transport serves a tool call end to end', async () => {
   const client = new Client({ name: 'sse-test', version: '0.0.0' });
   await client.connect(new SSEClientTransport(new URL(`${baseUrl}/sse`)));
   const listed = await client.listTools();
-  assert.equal(listed.tools.length, 7);
+  assert.equal(listed.tools.length, 8);
   const result = await client.callTool({ name: 'list_all_movies', arguments: {} });
   const [block] = result.content as { type: string; text: string }[];
   assert.equal(JSON.parse(block?.text ?? '{}').success, true);

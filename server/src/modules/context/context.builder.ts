@@ -1,4 +1,5 @@
 import { logger } from '../../config/logger.js';
+import { trace } from '../../config/agent-trace.js';
 import { bookingSessionRepository } from '../booking-sessions/booking-session.repository.js';
 import { conversationSummaryRepository } from '../chat/conversation-summary.repository.js';
 import { messageRepository } from '../chat/message.repository.js';
@@ -112,6 +113,22 @@ export class ContextBuilder {
     logger.info(
       `[Server:Context] context_build_completed in ${contextBuilderMs}ms | intent: ${intent} | msgs: ${recentMessages.length} | summary: ${summary ? 'yes' : 'none'} | booking: ${bookingState?.status ?? 'none'} | prefs: ${userPreferences.length} | memories: ${relevantMemories.length} | bookings: ${recentBookings.length}`
     );
+
+    trace('Context', 'built', {
+      intent,
+      message: userMessage,
+      savedPreferences: userPreferences.map(({ key, value, polarity }) => ({ key, value, polarity })),
+      booking: bookingState && {
+        status: bookingState.status,
+        movieId: bookingState.movieId,
+        showId: bookingState.showId,
+        slots: bookingState.slots,
+        temporaryPreferences: bookingState.temporaryPreferences,
+      },
+      summary: summary?.summary ?? null,
+      recentMessages: recentMessages.length,
+      recentBookings: recentBookings.length,
+    });
 
     return {
       recentMessages,

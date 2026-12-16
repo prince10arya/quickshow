@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { logger } from '../../../config/logger.js';
+import { trace } from '../../../config/agent-trace.js';
 import { bookingSessionService } from '../../booking-sessions/booking-session.service.js';
 import type { BookingSession } from '../../booking-sessions/booking-session.types.js';
 import { contextSerializer, resolveContextPreferences } from '../../context/context.serializer.js';
@@ -21,7 +22,7 @@ import { AGENT_EVENT_STATUS, AGENT_EVENT_TYPE, type BookingSummaryPayload } from
 import { buildSystemPrompt } from '../prompts/system-prompt.js';
 import { createBookingConciergeAgent, type StreamingAgent } from './agent.factory.js';
 import { getMcpChatTools } from './mcp-client.js';
-import { withToolPreferences } from './tool-defaults.js';
+import { withSystemInputs } from './tool-defaults.js';
 import { extractJsonPayload, isRecord, parseAgentEvent } from './stream-events.js';
 
 const RECURSION_LIMIT = 8;
@@ -50,7 +51,7 @@ const asPositiveNumber = (value: unknown): number | null => (typeof value === 'n
 
 /**
  * Maps a tool result to the generative UI widget the client renders, or null when the output has none.
- * Precedence: movies -> shows -> bookingSummary -> seats (the `movies`, `shows`, `bookingSummary` keys are the client contract).
+ * Precedence: movies -> shows -> bookings -> bookingSummary -> seats (the `movies`, `shows`, `bookings`, `bookingSummary` keys are the client contract).
  */
 export const widgetFromToolOutput = (output: unknown): GenerativeWidget | null => {
   if (!isRecord(output)) return null;
@@ -60,6 +61,9 @@ export const widgetFromToolOutput = (output: unknown): GenerativeWidget | null =
   }
   if (Array.isArray(output.shows) && output.shows.length > 0) {
     return { type: 'showtimes', shows: output.shows };
+  }
+  if (Array.isArray(output.bookings) && output.bookings.length > 0) {
+    return { type: 'my_bookings', bookings: output.bookings };
   }
   if (output.bookingSummary && isRecord(output.bookingSummary)) {
     return { type: 'booking_summary', bookingSummary: output.bookingSummary };
@@ -122,6 +126,8 @@ export const runAgentStream = async (
   logger.info(
     `[Server:Agent] Starting execution with [${providerLabel}] model: "${agent.modelName}" | msg: "${message.slice(0, 50)}${message.length > 50 ? '...' : ''}" | history: ${history.length} msgs`
   );
+
+  trace('Agent', 'run_started', { provider: providerLabel, model: agent.modelName, conversationId, message, history: history.length });
 
   let accumulatedText = '';
   let activeBookingSummary: BookingSummaryPayload | null = null;
@@ -191,6 +197,7 @@ export const runAgentStream = async (
           toolStartTimes.set(event.runId ?? event.name, startedAt);
           const input = parseIfJson(event.input);
           logger.info(`[Server:Agent] on_tool_start: "${event.name}"`, input);
+          trace('Tool', 'call', { tool: event.name, input });
 
           if (conversationId) {
             persistEvent({
@@ -224,6 +231,7 @@ export const runAgentStream = async (
             }
           }
 
+          trace('Booking', 'state_after_tool', bookingState && { tool: event.name, status: bookingState.status, version: bookingState.version, slots: bookingState.slots });
           let widget = widgetFromToolOutput(output);
           if (userId && conversationId && event.name === GENRE_SEARCH_TOOL && widget?.type === 'movie_grid' && widget.genre) {
             deps.searches
@@ -240,6 +248,7 @@ export const runAgentStream = async (
           }
 
           logger.info(`[Server:Agent] on_tool_end: "${event.name}" (${durationMs}ms) | widget: ${widget ? widget.type : 'none'}`);
+          trace('Tool', 'result', { tool: event.name, durationMs, widget: widget?.type ?? null, output });
 
           if (conversationId) {
             persistEvent({
@@ -272,6 +281,7 @@ export const runAgentStream = async (
       }
     }
 
+    trace('Agent', 'final_answer', { text: accumulatedText.trim(), widgets: generativeWidgets.map((w) => w.type), bookingStatus: bookingState?.status ?? null });
     logger.info(
       `[Server:Agent] Execution completed | chars: ${accumulatedText.length} | widgets: ${generativeWidgets.length} | summary: ${activeBookingSummary ? 'yes' : 'no'}`
     );
@@ -284,6 +294,7 @@ export const runAgentStream = async (
     };
   } catch (error) {
     logger.error(`[Server:Agent] Agent stream error: ${errorMessage(error)}`);
+    trace('Agent', 'run_failed', { error: error instanceof Error ? (error.stack ?? error.message) : String(error) }, 4000);
     throw error;
   } finally {
     onUsage?.(usageMessages);
@@ -298,8 +309,17 @@ export const streamAgentExecution: AgentRunner = async (input) => {
   const systemPrompt = input.context
     ? buildSystemPrompt(contextSerializer.serialize(input.context, input.message))
     : undefined;
-  const preferences = input.context ? toToolPreferenceArgs(resolveContextPreferences(input.context, input.message).resolved) : {};
-  const tools = withToolPreferences(await getMcpChatTools(), preferences);
+  const resolution = input.context ? resolveContextPreferences(input.context, input.message) : null;
+  const preferences = resolution ? toToolPreferenceArgs(resolution.resolved) : {};
+  if (resolution) {
+    trace('Agent', 'resolved_preferences', {
+      resolved: resolution.resolved.map(({ key, value, polarity, tier }) => ({ key, value, polarity, tier })),
+      clarifications: resolution.clarifications,
+    });
+  }
+  trace('Agent', 'tool_preference_args', preferences);
+  trace('Agent', 'system_prompt', { systemPrompt }, 12000);
+  const tools = withSystemInputs(await getMcpChatTools(), preferences, input.userId);
   const agent = await createBookingConciergeAgent({ systemPrompt, tools });
   return runAgentStream({ ...input, agent });
 };

@@ -342,6 +342,8 @@ describe('widgetFromToolOutput', () => {
   it('movies win over shows, shows over booking summary, summary over seats', () => {
     assert.equal(widgetFromToolOutput({ movies: [1], shows: [2], bookingSummary: { a: 1 } })?.type, 'movie_grid');
     assert.equal(widgetFromToolOutput({ shows: [2], bookingSummary: { a: 1 } })?.type, 'showtimes');
+    assert.deepEqual(widgetFromToolOutput({ bookings: [{ bookingId: 'b1' }], bookingSummary: { a: 1 } }), { type: 'my_bookings', bookings: [{ bookingId: 'b1' }] });
+    assert.equal(widgetFromToolOutput({ bookings: [] }), null);
     assert.equal(widgetFromToolOutput({ bookingSummary: { a: 1 }, seats: ['A1'], showId: 's' })?.type, 'booking_summary');
     assert.equal(widgetFromToolOutput({ seats: ['A1'], showId: 's' })?.type, 'seat_picker');
   });

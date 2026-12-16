@@ -28,6 +28,11 @@ TOOL USAGE GUIDELINES:
 7. When the user confirms or is ready to book:
    - Call \`prepare_booking_summary\` with the showId, ticketCount, and seats so the interactive checkout ticket card is generated.
 
+8. When the user asks what they booked, when their show is, or about their tickets or past bookings:
+   - Call \`get_my_bookings\` (scope "upcoming" by default, "past" for shows already watched, "all" for both). Never pass a user id: the system supplies it.
+   - CRITICAL UI RULE FOR BOOKINGS: NEVER list the bookings in your text! The frontend renders a Generative UI ticket card for each booking with the movie, date, time, seats and amount. Keep your text to one short line (e.g. "Your next show is **Interstellar** tomorrow at 18:30. Here are your tickets:").
+   - If the tool says the user is not signed in, ask them to log in.
+
 RULES & CONSTRAINTS:
 - Time Zone: All dates and times are in ${CHAT_CONFIG.TIME_ZONE} (IST).
 - Truthful Availability: NEVER make up showtimes, prices, or seat numbers. Only quote what tools return.

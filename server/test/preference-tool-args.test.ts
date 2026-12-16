@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DynamicStructuredTool } from '@langchain/core/tools';
 import { z } from 'zod';
-import { withToolPreferences } from '../src/modules/chat/agent/tool-defaults.js';
+import { withSystemInputs } from '../src/modules/chat/agent/tool-defaults.js';
 import { toToolPreferenceArgs } from '../src/modules/memory/preference-tool-args.js';
 import type { ResolvedPreference } from '../src/modules/memory/preference-resolver.js';
 
@@ -33,7 +33,7 @@ describe('toToolPreferenceArgs', () => {
   });
 });
 
-describe('withToolPreferences', () => {
+describe('withSystemInputs', () => {
   const seen: Record<string, unknown>[] = [];
   const tool = (name: string) =>
     new DynamicStructuredTool({
@@ -45,28 +45,53 @@ describe('withToolPreferences', () => {
 
   it('sets the system inputs and overrides anything the model tried to set', async () => {
     seen.length = 0;
-    const [seats] = withToolPreferences([tool('suggest_contiguous_seats')], { suggest_contiguous_seats: { preferredPosition: 'back' } });
+    const [seats] = withSystemInputs([tool('suggest_contiguous_seats')], { suggest_contiguous_seats: { preferredPosition: 'back' } });
     await seats!.invoke({ showId: 's1', preferredPosition: 'front', avoidPositions: ['back'] });
     assert.deepEqual(seen, [{ showId: 's1', preferredPosition: 'back' }]);
   });
 
   it('removes model-supplied system inputs when the user has no preference', async () => {
     seen.length = 0;
-    const [seats] = withToolPreferences([tool('suggest_contiguous_seats')], {});
+    const [seats] = withSystemInputs([tool('suggest_contiguous_seats')], {});
     await seats!.invoke({ showId: 's1', preferredPosition: 'front' });
     assert.deepEqual(seen, [{ showId: 's1' }]);
   });
 
   it('works for a tool call object, which is how the agent loop invokes tools', async () => {
     seen.length = 0;
-    const [seats] = withToolPreferences([tool('suggest_contiguous_seats')], { suggest_contiguous_seats: { avoidPositions: ['front'] } });
+    const [seats] = withSystemInputs([tool('suggest_contiguous_seats')], { suggest_contiguous_seats: { avoidPositions: ['front'] } });
     const message = await seats!.invoke({ type: 'tool_call', id: 'call_1', name: 'suggest_contiguous_seats', args: { showId: 's9', preferredPosition: 'front' } });
     assert.deepEqual(seen, [{ showId: 's9', avoidPositions: ['front'] }]);
     assert.equal((message as { tool_call_id?: string }).tool_call_id, 'call_1');
   });
 
+  describe('signed-in user id', () => {
+    const bookings = () =>
+      new DynamicStructuredTool({
+        name: 'get_my_bookings',
+        description: 'bookings',
+        schema: z.object({ scope: z.string().optional(), userId: z.string().optional() }),
+        func: async (input) => (seen.push(input as Record<string, unknown>), 'ok'),
+      });
+
+    it("sets the user id from the session and overrides one the model made up", async () => {
+      seen.length = 0;
+      const [tool] = withSystemInputs([bookings()], {}, 'me');
+      await tool!.invoke({ scope: 'past', userId: 'someone-else' });
+      await tool!.invoke({ type: 'tool_call', id: 'c1', name: 'get_my_bookings', args: { userId: 'someone-else' } });
+      assert.deepEqual(seen, [{ scope: 'past', userId: 'me' }, { userId: 'me' }]);
+    });
+
+    it('gives a guest no id at all, even if the model asks for one', async () => {
+      seen.length = 0;
+      const [tool] = withSystemInputs([bookings()], {}, null);
+      await tool!.invoke({ userId: 'someone-else' });
+      assert.deepEqual(seen, [{}]);
+    });
+  });
+
   it('leaves other tools untouched, as the same object', () => {
     const other = tool('get_movie_details');
-    assert.equal(withToolPreferences([other], { suggest_contiguous_seats: { preferredPosition: 'back' } })[0], other);
+    assert.equal(withSystemInputs([other], { suggest_contiguous_seats: { preferredPosition: 'back' } })[0], other);
   });
 });
