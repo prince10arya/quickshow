@@ -15,6 +15,13 @@
       "when": 1797333351626,
       "tag": "0001_blue_randall",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797402848788,
+      "tag": "0002_breezy_maginty",
+      "breakpoints": true
     }
   ]
 }

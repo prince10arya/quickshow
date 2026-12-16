@@ -1,35 +1,26 @@
 import type { RequestHandler } from 'express';
-import { env } from '../config/env.js';
-import { SESSION_COOKIE, sessionCookieOptions } from '../modules/auth/auth-cookie.js';
-import { sessionsService } from '../modules/auth/sessions.service.js';
+import { tokenService } from '../modules/auth/token.service.js';
 import { ApiError } from '../utils/api-error.js';
-import { asyncHandler } from '../utils/async-handler.js';
 
-/** Reads the session cookie and attaches `req.user`. Returns false when there is no valid session. */
-const attachSession: RequestHandler = asyncHandler(async (req, res, next) => {
-  const token: unknown = req.cookies?.[SESSION_COOKIE];
-  if (typeof token !== 'string' || token === '') return next();
+const BEARER = /^Bearer\s+(\S+)$/i;
 
-  const session = await sessionsService.authenticate(token);
-  if (!session) return next();
+/** Verifies `Authorization: Bearer <jwt>` and attaches `req.user`. A missing or bad token leaves `req.user` unset. */
+const attachUser: RequestHandler = (req, _res, next) => {
+  const token = BEARER.exec(req.get('authorization') ?? '')?.[1];
+  const user = token ? tokenService.verify(token) : null;
+  if (user) req.user = user;
+  next();
+};
 
-  req.user = session.user;
-  if (session.renewed) {
-    // Sliding expiry: give the browser a fresh maxAge so the cookie does not expire before the session.
-    res.cookie(SESSION_COOKIE, token, sessionCookieOptions(env.NODE_ENV, session.expiresAt.getTime() - Date.now()));
-  }
-  return next();
-});
-
-/** Requires a valid session cookie and attaches `req.user`. */
+/** Requires a valid Bearer token and attaches `req.user`. */
 export const protect: RequestHandler = (req, res, next) =>
-  attachSession(req, res, (error?: unknown) => {
+  attachUser(req, res, (error?: unknown) => {
     if (error) return next(error);
     return req.user ? next() : next(ApiError.of('UNAUTHORIZED'));
   });
 
-/** Attaches `req.user` when a valid session cookie is present, and lets guests through. */
-export const optionalProtect: RequestHandler = attachSession;
+/** Attaches `req.user` when a valid token is present, and lets guests (and expired tokens) through. */
+export const optionalProtect: RequestHandler = attachUser;
 
 const requireAdmin: RequestHandler = (req, _res, next) => {
   if (req.user?.role !== 'admin') return next(ApiError.of('ADMIN_REQUIRED'));

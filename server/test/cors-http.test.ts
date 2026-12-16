@@ -34,7 +34,6 @@ test('a CLIENT_URL with a trailing slash still allows the real browser origin', 
   const response = await preflight('https://app.test');
   assert.equal(response.status, 204);
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://app.test');
-  assert.equal(response.headers.get('access-control-allow-credentials'), 'true');
 });
 
 test('every listed origin is allowed', async () => {
@@ -47,14 +46,15 @@ test('an unlisted origin gets no CORS allow header', async () => {
   assert.equal(response.headers.get('access-control-allow-origin'), null);
 });
 
-test('the origin guard accepts every listed origin and blocks others', async () => {
-  const post = (origin: string) =>
-    fetch(`${base}/api/auth/login`, {
-      method: 'POST',
-      headers: { Origin: origin, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'a@b.co', password: 'x' }),
-    });
-  assert.equal((await post('https://app.test')).status, 401, 'reaches the handler: bad credentials');
-  assert.equal((await post('https://admin.test')).status, 401);
-  assert.equal((await post('https://evil.test')).status, 403);
+test('a preflight asking to send the Authorization header is allowed', async () => {
+  const response = await fetch(`${base}/api/auth/me`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://app.test',
+      'Access-Control-Request-Method': 'GET',
+      'Access-Control-Request-Headers': 'authorization',
+    },
+  });
+  assert.equal(response.status, 204);
+  assert.match(response.headers.get('access-control-allow-headers') ?? '', /authorization/i);
 });

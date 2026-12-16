@@ -5,7 +5,7 @@ declare global {
     interface Request {
       /** Set by the `requestId` middleware. Included in error responses and logs. */
       id?: string;
-      /** Set by `protect` / `optionalProtect` once the session cookie has been verified. */
+      /** Set by `protect` / `optionalProtect` once the Bearer token has been verified. */
       user?: AuthUser;
       /** Set by the `validate` middleware. Read it with `getValidated`. */
       validated?: { body?: unknown; params?: unknown; query?: unknown };

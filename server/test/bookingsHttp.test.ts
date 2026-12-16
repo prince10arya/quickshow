@@ -8,11 +8,10 @@ process.env.DUMMY_PAYMENT = 'true';
 process.env.CLIENT_URL = 'http://client.test';
 const testDb: TestDb = await startTestDb();
 const { default: express } = await import('express');
-const { default: cookieParser } = await import('cookie-parser');
 const { bookingsRouter } = await import('../src/modules/bookings/bookings.routes.js');
 const { reservationsRouter } = await import('../src/modules/reservations/reservations.routes.js');
 const { globalErrorHandler } = await import('../src/middlewares/error.middleware.js');
-const { sessionsService } = await import('../src/modules/auth/sessions.service.js');
+const { tokenService } = await import('../src/modules/auth/token.service.js');
 const { seatHoldStore } = await import('../src/modules/inventory/seat-hold-store.js');
 
 let server: Server;
@@ -22,7 +21,6 @@ let auth: Record<string, string> = {};
 before(async () => {
   const app = express();
   app.use(express.json());
-  app.use(cookieParser());
   app.use('/api/bookings', bookingsRouter);
   app.use('/api/reservations', reservationsRouter);
   app.use(globalErrorHandler);
@@ -32,8 +30,7 @@ before(async () => {
 beforeEach(async () => {
   await testDb.reset();
   await seedCatalog(testDb);
-  const session = await sessionsService.create(USER_A);
-  auth = { Cookie: `qs_session=${session.token}`, 'Content-Type': 'application/json' };
+  auth = { Authorization: `Bearer ${tokenService.sign({ _id: USER_A, role: 'user' })}`, 'Content-Type': 'application/json' };
   seatHoldStore.clear();
 });
 after(async () => {

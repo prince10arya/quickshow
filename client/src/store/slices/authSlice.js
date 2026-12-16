@@ -1,13 +1,17 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import axios from 'axios';
-import { authLogin, authLogout, authMe, authRegister } from '../../services/auth.service.js';
+import { authLogin, authMe, authRegister } from '../../services/auth.service.js';
+import { clearToken, getToken, setToken } from '../../services/token.js';
 
-// On every page load the browser sends the session cookie; the server answers with the user or 401.
+// On every page load the stored token is sent to /me; the server answers with the user or 401.
 export const bootstrapAuth = createAsyncThunk('auth/bootstrap', async (_, { rejectWithValue }) => {
+  if (!getToken()) return rejectWithValue('Not signed in');
   try {
     const { data } = await authMe();
     return data.user;
   } catch (err) {
+    // Expired, forged or revoked-by-deletion tokens are useless; drop them so we stop sending them.
+    if (err.response?.status === 401) clearToken();
     return rejectWithValue(err.response?.data?.message || err.message);
   }
 });
@@ -15,6 +19,7 @@ export const bootstrapAuth = createAsyncThunk('auth/bootstrap', async (_, { reje
 export const loginUser = createAsyncThunk('auth/login', async ({ email, password }, { rejectWithValue }) => {
   try {
     const { data } = await authLogin(email, password);
+    setToken(data.token);
     return data.user;
   } catch (err) {
     return rejectWithValue(err.response?.data?.message || err.message);
@@ -24,14 +29,16 @@ export const loginUser = createAsyncThunk('auth/login', async ({ email, password
 export const registerUser = createAsyncThunk('auth/register', async ({ name, email, password }, { rejectWithValue }) => {
   try {
     const { data } = await authRegister(name, email, password);
+    setToken(data.token);
     return data.user;
   } catch (err) {
     return rejectWithValue(err.response?.data?.message || err.message);
   }
 });
 
+// A JWT is stateless, so logging out means the client forgets the token.
 export const logoutUser = createAsyncThunk('auth/logout', async () => {
-  await authLogout();
+  clearToken();
 });
 
 export const checkAdmin = createAsyncThunk('auth/checkAdmin', async (_, { rejectWithValue }) => {

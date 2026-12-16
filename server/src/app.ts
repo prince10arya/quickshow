@@ -1,4 +1,3 @@
-import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import { serve } from 'inngest/express';
@@ -6,7 +5,6 @@ import { env } from './config/env.js';
 import { inngest } from './config/inngest.js';
 import { functions } from './jobs/expiry.jobs.js';
 import { globalErrorHandler, notFoundHandler } from './middlewares/error.middleware.js';
-import { originGuard } from './middlewares/origin-guard.middleware.js';
 import { requestId } from './middlewares/request-id.middleware.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
@@ -28,20 +26,17 @@ export const createApp = (): Express => {
   app.use('/api/stripe', express.raw({ type: 'application/json' }), stripeWebhookHandler);
 
   app.use(express.json());
-  app.use(cors({ origin: env.CLIENT_ORIGINS.length > 0 ? env.CLIENT_ORIGINS : true, credentials: true }));
-  app.use(cookieParser());
+  app.use(cors({ origin: env.CLIENT_ORIGINS.length > 0 ? env.CLIENT_ORIGINS : true }));
 
   app.use('/api/inngest', serve({ client: inngest, functions }));
 
-  // Browser-facing routes authenticate with a cookie, so state-changing requests must come from the client origin.
-  const csrf = originGuard(env.CLIENT_ORIGINS);
-  app.use('/api/auth', csrf, authRouter);
-  app.use('/api/shows', csrf, showsRouter);
-  app.use('/api/bookings', csrf, bookingsRouter);
-  app.use('/api/reservations', csrf, reservationsRouter);
-  app.use('/api/admin', csrf, adminRouter);
-  app.use('/api/user', csrf, usersRouter);
-  app.use('/api/chat', csrf, chatRouter);
+  app.use('/api/auth', authRouter);
+  app.use('/api/shows', showsRouter);
+  app.use('/api/bookings', bookingsRouter);
+  app.use('/api/reservations', reservationsRouter);
+  app.use('/api/admin', adminRouter);
+  app.use('/api/user', usersRouter);
+  app.use('/api/chat', chatRouter);
 
   app.get('/', (_req, res) => {
     res.send('<h1>QuickShow API</h1>');

@@ -587,7 +587,7 @@
       "label": "DateSelect()",
       "file_type": "code",
       "source_file": "client/src/components/DateSelect.jsx",
-      "source_location": "L6",
+      "source_location": "L2",
       "_origin": "ast",
       "id": "client_src_components_dateselect_dateselect",
       "community": 178,
@@ -850,7 +850,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "client_src_components_youmaylike_youmaylike",
-      "community": 178,
+      "community": 94,
       "norm_label": "youmaylike()"
     },
     {
@@ -990,7 +990,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "client_src_components_chat_agentthinking_agentthinking",
-      "community": 3,
+      "community": 11,
       "norm_label": "agentthinking.jsx"
     },
     {
@@ -1000,7 +1000,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "client_src_components_chat_agentthinking_agentthinking_agentthinking",
-      "community": 3,
+      "community": 11,
       "norm_label": "agentthinking()"
     },
     {
@@ -1037,7 +1037,7 @@
       "label": "BookingProgress()",
       "file_type": "code",
       "source_file": "client/src/components/chat/BookingProgress/BookingProgress.jsx",
-      "source_location": "L13",
+      "source_location": "L12",
       "_origin": "ast",
       "id": "client_src_components_chat_bookingprogress_bookingprogress_bookingprogress",
       "community": 3,
@@ -1057,7 +1057,7 @@
       "label": "ChatHeader()",
       "file_type": "code",
       "source_file": "client/src/components/chat/ChatHeader.jsx",
-      "source_location": "L3",
+      "source_location": "L6",
       "_origin": "ast",
       "id": "client_src_components_chat_chatheader_chatheader",
       "community": 3,
@@ -1077,7 +1077,7 @@
       "label": "ChatInput()",
       "file_type": "code",
       "source_file": "client/src/components/chat/ChatInput.jsx",
-      "source_location": "L4",
+      "source_location": "L6",
       "_origin": "ast",
       "id": "client_src_components_chat_chatinput_chatinput",
       "community": 3,
@@ -1094,10 +1094,40 @@
       "norm_label": "chatmessagelist.jsx"
     },
     {
+      "label": "AssistantMark()",
+      "file_type": "code",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "client_src_components_chat_chatmessagelist_assistantmark",
+      "community": 11,
+      "norm_label": "assistantmark()"
+    },
+    {
+      "label": "TypingDots()",
+      "file_type": "code",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "client_src_components_chat_chatmessagelist_typingdots",
+      "community": 11,
+      "norm_label": "typingdots()"
+    },
+    {
+      "label": "Welcome()",
+      "file_type": "code",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L34",
+      "_origin": "ast",
+      "id": "client_src_components_chat_chatmessagelist_welcome",
+      "community": 11,
+      "norm_label": "welcome()"
+    },
+    {
       "label": "ChatMessageList()",
       "file_type": "code",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L11",
+      "source_location": "L55",
       "_origin": "ast",
       "id": "client_src_components_chat_chatmessagelist_chatmessagelist",
       "community": 3,
@@ -1157,7 +1187,7 @@
       "label": "QuickPrompts()",
       "file_type": "code",
       "source_file": "client/src/components/chat/QuickPrompts.jsx",
-      "source_location": "L10",
+      "source_location": "L9",
       "_origin": "ast",
       "id": "client_src_components_chat_quickprompts_quickprompts",
       "community": 11,
@@ -1447,7 +1477,7 @@
       "label": "GenreChipsWidget()",
       "file_type": "code",
       "source_file": "client/src/components/chat/widgets/GenreChipsWidget.jsx",
-      "source_location": "L12",
+      "source_location": "L3",
       "_origin": "ast",
       "id": "client_src_components_chat_widgets_genrechipswidget_genrechipswidget",
       "community": 11,
@@ -1487,7 +1517,7 @@
       "label": "ROWS",
       "file_type": "code",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L6",
+      "source_location": "L5",
       "_origin": "ast",
       "id": "client_src_components_chat_widgets_seatpickerwidget_rows",
       "community": 11,
@@ -1497,7 +1527,7 @@
       "label": "LEFT_COLS",
       "file_type": "code",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L7",
+      "source_location": "L6",
       "_origin": "ast",
       "id": "client_src_components_chat_widgets_seatpickerwidget_left_cols",
       "community": 11,
@@ -1507,17 +1537,37 @@
       "label": "RIGHT_COLS",
       "file_type": "code",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L8",
+      "source_location": "L7",
       "_origin": "ast",
       "id": "client_src_components_chat_widgets_seatpickerwidget_right_cols",
       "community": 11,
       "norm_label": "right_cols"
     },
     {
+      "label": "sortSeats()",
+      "file_type": "code",
+      "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "client_src_components_chat_widgets_seatpickerwidget_sortseats",
+      "community": 11,
+      "norm_label": "sortseats()"
+    },
+    {
+      "label": "Legend()",
+      "file_type": "code",
+      "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "client_src_components_chat_widgets_seatpickerwidget_legend",
+      "community": 11,
+      "norm_label": "legend()"
+    },
+    {
       "label": "SeatPickerWidget()",
       "file_type": "code",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L32",
+      "source_location": "L37",
       "_origin": "ast",
       "id": "client_src_components_chat_widgets_seatpickerwidget_seatpickerwidget",
       "community": 11,
@@ -1534,10 +1584,20 @@
       "norm_label": "showtimeswidget.jsx"
     },
     {
+      "label": "availability()",
+      "file_type": "code",
+      "source_file": "client/src/components/chat/widgets/ShowtimesWidget.jsx",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "client_src_components_chat_widgets_showtimeswidget_availability",
+      "community": 11,
+      "norm_label": "availability()"
+    },
+    {
       "label": "ShowtimesWidget()",
       "file_type": "code",
       "source_file": "client/src/components/chat/widgets/ShowtimesWidget.jsx",
-      "source_location": "L14",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "client_src_components_chat_widgets_showtimeswidget_showtimeswidget",
       "community": 11,
@@ -1554,14 +1614,14 @@
       "norm_label": "toolthinkingwidget.jsx"
     },
     {
-      "label": "TOOL_CONFIG",
+      "label": "TOOL_LABELS",
       "file_type": "code",
       "source_file": "client/src/components/chat/widgets/ToolThinkingWidget.jsx",
       "source_location": "L3",
       "_origin": "ast",
-      "id": "client_src_components_chat_widgets_toolthinkingwidget_tool_config",
+      "id": "client_src_components_chat_widgets_toolthinkingwidget_tool_labels",
       "community": 11,
-      "norm_label": "tool_config"
+      "norm_label": "tool_labels"
     },
     {
       "label": "ToolThinkingWidget()",
@@ -1650,7 +1710,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "client_src_lib_isotimeformat",
-      "community": 29,
+      "community": 178,
       "norm_label": "isotimeformat.js"
     },
     {
@@ -1660,7 +1720,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "client_src_lib_isotimeformat_isotimeformat",
-      "community": 29,
+      "community": 178,
       "norm_label": "isotimeformat()"
     },
     {
@@ -1720,7 +1780,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "client_src_pages_dummypayment",
-      "community": 94,
+      "community": 59,
       "norm_label": "dummypayment.jsx"
     },
     {
@@ -1730,7 +1790,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "client_src_pages_dummypayment_fmt",
-      "community": 94,
+      "community": 59,
       "norm_label": "fmt()"
     },
     {
@@ -1740,7 +1800,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "client_src_pages_dummypayment_fmtexp",
-      "community": 94,
+      "community": 59,
       "norm_label": "fmtexp()"
     },
     {
@@ -1750,7 +1810,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "client_src_pages_dummypayment_fmtcvv",
-      "community": 94,
+      "community": 59,
       "norm_label": "fmtcvv()"
     },
     {
@@ -1760,7 +1820,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "client_src_pages_dummypayment_dummypayment",
-      "community": 94,
+      "community": 59,
       "norm_label": "dummypayment()"
     },
     {
@@ -1850,27 +1910,27 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "client_src_pages_moviedetails",
-      "community": 178,
+      "community": 94,
       "norm_label": "moviedetails.jsx"
     },
     {
       "label": "languageName()",
       "file_type": "code",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "_origin": "ast",
       "id": "client_src_pages_moviedetails_languagename",
-      "community": 178,
+      "community": 94,
       "norm_label": "languagename()"
     },
     {
       "label": "MovieDetails()",
       "file_type": "code",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L20",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "client_src_pages_moviedetails_moviedetails",
-      "community": 178,
+      "community": 94,
       "norm_label": "moviedetails()"
     },
     {
@@ -1930,37 +1990,37 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "client_src_pages_seatlayout",
-      "community": 29,
+      "community": 178,
       "norm_label": "seatlayout.jsx"
     },
     {
       "label": "groupRows",
       "file_type": "code",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "_origin": "ast",
       "id": "client_src_pages_seatlayout_grouprows",
-      "community": 29,
+      "community": 178,
       "norm_label": "grouprows"
     },
     {
       "label": "LegendItem()",
       "file_type": "code",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "client_src_pages_seatlayout_legenditem",
-      "community": 29,
+      "community": 178,
       "norm_label": "legenditem()"
     },
     {
       "label": "SeatLayout()",
       "file_type": "code",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L30",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "client_src_pages_seatlayout_seatlayout",
-      "community": 29,
+      "community": 178,
       "norm_label": "seatlayout()"
     },
     {
@@ -5080,7 +5140,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "server_src_app_app",
-      "community": 61,
+      "community": 62,
       "norm_label": "app"
     },
     {
@@ -5110,7 +5170,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_config_db",
-      "community": 62,
+      "community": 6,
       "norm_label": "db.ts"
     },
     {
@@ -5120,7 +5180,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_src_config_db_pool",
-      "community": 62,
+      "community": 6,
       "norm_label": "pool"
     },
     {
@@ -5150,7 +5210,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "server_src_config_db_transaction",
-      "community": 62,
+      "community": 6,
       "norm_label": "transaction"
     },
     {
@@ -5520,7 +5580,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_src_db_schema_enums_schema_bookingstatusenum",
-      "community": 16,
+      "community": 20,
       "norm_label": "bookingstatusenum"
     },
     {
@@ -5740,7 +5800,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "server_src_events_domain_event_createdomainevent",
-      "community": 49,
+      "community": 18,
       "norm_label": "createdomainevent()"
     },
     {
@@ -5810,7 +5870,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "server_src_events_event_bus_eventbus",
-      "community": 90,
+      "community": 25,
       "norm_label": "eventbus"
     },
     {
@@ -5820,7 +5880,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_src_events_event_bus_eventbus_subscribe",
-      "community": 90,
+      "community": 25,
       "norm_label": ".subscribe()"
     },
     {
@@ -5830,7 +5890,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_events_event_bus_eventbus_unsubscribe",
-      "community": 90,
+      "community": 25,
       "norm_label": ".unsubscribe()"
     },
     {
@@ -5840,7 +5900,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "server_src_events_event_bus_eventbus_publish",
-      "community": 49,
+      "community": 25,
       "norm_label": ".publish()"
     },
     {
@@ -5850,7 +5910,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_src_events_event_bus_inmemoryeventbus",
-      "community": 90,
+      "community": 25,
       "norm_label": "inmemoryeventbus"
     },
     {
@@ -5860,7 +5920,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_src_events_event_bus_inmemoryeventbus_handlersfor",
-      "community": 90,
+      "community": 25,
       "norm_label": ".handlersfor()"
     },
     {
@@ -5870,7 +5930,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "server_src_events_event_bus_inmemoryeventbus_subscribe",
-      "community": 90,
+      "community": 25,
       "norm_label": ".subscribe()"
     },
     {
@@ -5880,7 +5940,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "server_src_events_event_bus_inmemoryeventbus_unsubscribe",
-      "community": 90,
+      "community": 25,
       "norm_label": ".unsubscribe()"
     },
     {
@@ -5890,7 +5950,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "server_src_events_event_bus_inmemoryeventbus_publish",
-      "community": 90,
+      "community": 25,
       "norm_label": ".publish()"
     },
     {
@@ -5900,7 +5960,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "server_src_events_event_bus_inmemoryeventbus_clear",
-      "community": 90,
+      "community": 25,
       "norm_label": ".clear()"
     },
     {
@@ -5930,7 +5990,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_jobs_expiry_jobs",
-      "community": 61,
+      "community": 22,
       "norm_label": "expiry.jobs.ts"
     },
     {
@@ -5940,7 +6000,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_jobs_expiry_jobs_sweepexpired",
-      "community": 61,
+      "community": 22,
       "norm_label": "sweepexpired"
     },
     {
@@ -5950,7 +6010,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "server_src_jobs_expiry_jobs_purgeidempotencykeys",
-      "community": 61,
+      "community": 22,
       "norm_label": "purgeidempotencykeys"
     },
     {
@@ -5960,7 +6020,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "server_src_jobs_expiry_jobs_purgeloginsessions",
-      "community": 61,
+      "community": 22,
       "norm_label": "purgeloginsessions"
     },
     {
@@ -5970,7 +6030,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "server_src_jobs_expiry_jobs_functions",
-      "community": 61,
+      "community": 22,
       "norm_label": "functions"
     },
     {
@@ -6080,7 +6140,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_middlewares_origin_guard_middleware",
-      "community": 176,
+      "community": 20,
       "norm_label": "origin-guard.middleware.ts"
     },
     {
@@ -6090,7 +6150,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_src_middlewares_origin_guard_middleware_safe_methods",
-      "community": 176,
+      "community": 20,
       "norm_label": "safe_methods"
     },
     {
@@ -6100,7 +6160,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_src_middlewares_origin_guard_middleware_originof",
-      "community": 176,
+      "community": 20,
       "norm_label": "originof()"
     },
     {
@@ -6110,7 +6170,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_src_middlewares_origin_guard_middleware_originguard",
-      "community": 176,
+      "community": 20,
       "norm_label": "originguard()"
     },
     {
@@ -6140,7 +6200,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_middlewares_validate_middleware",
-      "community": 56,
+      "community": 170,
       "norm_label": "validate.middleware.ts"
     },
     {
@@ -6150,7 +6210,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_src_middlewares_validate_middleware_routeschemas",
-      "community": 56,
+      "community": 170,
       "norm_label": "routeschemas"
     },
     {
@@ -6160,7 +6220,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_middlewares_validate_middleware_output",
-      "community": 56,
+      "community": 170,
       "norm_label": "output"
     },
     {
@@ -6170,7 +6230,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_middlewares_validate_middleware_validated",
-      "community": 56,
+      "community": 170,
       "norm_label": "validated"
     },
     {
@@ -6180,7 +6240,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_src_middlewares_validate_middleware_locations",
-      "community": 56,
+      "community": 170,
       "norm_label": "locations"
     },
     {
@@ -6210,7 +6270,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_admin_admin_controller",
-      "community": 6,
+      "community": 68,
       "norm_label": "admin.controller.ts"
     },
     {
@@ -6220,7 +6280,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_src_modules_admin_admin_controller_admincontroller",
-      "community": 6,
+      "community": 68,
       "norm_label": "admincontroller"
     },
     {
@@ -6320,7 +6380,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_src_modules_admin_admin_service_adminservice",
-      "community": 6,
+      "community": 68,
       "norm_label": "adminservice"
     },
     {
@@ -6380,7 +6440,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_auth_auth_cookie",
-      "community": 177,
+      "community": 70,
       "norm_label": "auth-cookie.ts"
     },
     {
@@ -6390,7 +6450,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_src_modules_auth_auth_cookie_nodeenv",
-      "community": 177,
+      "community": 70,
       "norm_label": "nodeenv"
     },
     {
@@ -6400,7 +6460,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "server_src_modules_auth_auth_cookie_sessioncookieoptions",
-      "community": 177,
+      "community": 70,
       "norm_label": "sessioncookieoptions()"
     },
     {
@@ -6410,7 +6470,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "server_src_modules_auth_auth_cookie_sessioncookieclearoptions",
-      "community": 177,
+      "community": 70,
       "norm_label": "sessioncookieclearoptions()"
     },
     {
@@ -6440,7 +6500,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_src_modules_auth_auth_controller_setsessioncookie",
-      "community": 177,
+      "community": 70,
       "norm_label": "setsessioncookie()"
     },
     {
@@ -6620,7 +6680,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_auth_session_constants",
-      "community": 177,
+      "community": 70,
       "norm_label": "session.constants.ts"
     },
     {
@@ -6660,7 +6720,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_src_modules_auth_sessions_repository_sessionsrepository",
-      "community": 6,
+      "community": 70,
       "norm_label": "sessionsrepository"
     },
     {
@@ -6690,7 +6750,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "server_src_modules_auth_sessions_service_sessionsservice",
-      "community": 61,
+      "community": 70,
       "norm_label": "sessionsservice"
     },
     {
@@ -6750,7 +6810,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "server_src_modules_booking_sessions_booking_session_repository_tosession",
-      "community": 28,
+      "community": 26,
       "norm_label": "tosession()"
     },
     {
@@ -6770,7 +6830,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "server_src_modules_booking_sessions_booking_session_repository_showref",
-      "community": 7,
+      "community": 28,
       "norm_label": "showref()"
     },
     {
@@ -7120,7 +7180,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_bookings_booking_state_machine",
-      "community": 18,
+      "community": 20,
       "norm_label": "booking-state-machine.ts"
     },
     {
@@ -7140,7 +7200,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "server_src_modules_bookings_booking_state_machine_nextbookingstatus",
-      "community": 18,
+      "community": 20,
       "norm_label": "nextbookingstatus"
     },
     {
@@ -7150,7 +7210,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "server_src_modules_bookings_booking_state_machine_openbookingstatus",
-      "community": 18,
+      "community": 20,
       "norm_label": "openbookingstatus"
     },
     {
@@ -7170,7 +7230,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "server_src_modules_bookings_booking_state_machine_isvalidbookingtransition",
-      "community": 18,
+      "community": 20,
       "norm_label": "isvalidbookingtransition()"
     },
     {
@@ -7180,7 +7240,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "server_src_modules_bookings_booking_state_machine_assertbookingtransition",
-      "community": 18,
+      "community": 20,
       "norm_label": "assertbookingtransition()"
     },
     {
@@ -7190,7 +7250,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_controller",
-      "community": 56,
+      "community": 68,
       "norm_label": "bookings.controller.ts"
     },
     {
@@ -7200,7 +7260,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_controller_createbooking",
-      "community": 56,
+      "community": 68,
       "norm_label": "createbooking"
     },
     {
@@ -7210,7 +7270,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_controller_confirmdummypayment",
-      "community": 56,
+      "community": 68,
       "norm_label": "confirmdummypayment"
     },
     {
@@ -7220,7 +7280,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_controller_getoccupiedseats",
-      "community": 56,
+      "community": 68,
       "norm_label": "getoccupiedseats"
     },
     {
@@ -7260,7 +7320,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_repository_torecord",
-      "community": 28,
+      "community": 18,
       "norm_label": "torecord()"
     },
     {
@@ -7290,7 +7350,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_routes",
-      "community": 56,
+      "community": 68,
       "norm_label": "bookings.routes.ts"
     },
     {
@@ -7300,7 +7360,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_routes_bookingsrouter",
-      "community": 56,
+      "community": 68,
       "norm_label": "bookingsrouter"
     },
     {
@@ -7310,7 +7370,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_schema",
-      "community": 56,
+      "community": 170,
       "norm_label": "bookings.schema.ts"
     },
     {
@@ -7320,7 +7380,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_schema_uuid",
-      "community": 56,
+      "community": 170,
       "norm_label": "uuid()"
     },
     {
@@ -7400,7 +7460,7 @@
       "source_location": "L216",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_service_bookingservice_assertusablereservation",
-      "community": 18,
+      "community": 49,
       "norm_label": ".assertusablereservation()"
     },
     {
@@ -7420,7 +7480,7 @@
       "source_location": "L255",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_service_expirestalebookings",
-      "community": 61,
+      "community": 22,
       "norm_label": "expirestalebookings()"
     },
     {
@@ -7520,7 +7580,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "server_src_modules_bookings_bookings_types_checkoutsessioninput",
-      "community": 93,
+      "community": 62,
       "norm_label": "checkoutsessioninput"
     },
     {
@@ -7550,7 +7610,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_gateway",
-      "community": 93,
+      "community": 62,
       "norm_label": "stripe-gateway.ts"
     },
     {
@@ -7560,7 +7620,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_gateway_getstripe",
-      "community": 93,
+      "community": 62,
       "norm_label": "getstripe()"
     },
     {
@@ -7570,7 +7630,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_gateway_stripegateway",
-      "community": 93,
+      "community": 62,
       "norm_label": "stripegateway"
     },
     {
@@ -7580,7 +7640,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_webhook_controller",
-      "community": 93,
+      "community": 62,
       "norm_label": "stripe-webhook.controller.ts"
     },
     {
@@ -7590,7 +7650,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_webhook_controller_eventkey",
-      "community": 93,
+      "community": 62,
       "norm_label": "eventkey()"
     },
     {
@@ -7600,7 +7660,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_webhook_controller_readbookingid",
-      "community": 93,
+      "community": 62,
       "norm_label": "readbookingid()"
     },
     {
@@ -7610,7 +7670,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_webhook_controller_processevent",
-      "community": 93,
+      "community": 62,
       "norm_label": "processevent()"
     },
     {
@@ -7620,7 +7680,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "server_src_modules_bookings_stripe_webhook_controller_stripewebhookhandler",
-      "community": 61,
+      "community": 62,
       "norm_label": "stripewebhookhandler"
     },
     {
@@ -7660,7 +7720,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_event_repository_dateornull",
-      "community": 28,
+      "community": 26,
       "norm_label": "dateornull()"
     },
     {
@@ -7670,7 +7730,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_event_repository_torecord",
-      "community": 28,
+      "community": 26,
       "norm_label": "torecord()"
     },
     {
@@ -7680,7 +7740,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_event_repository_agenteventrepository",
-      "community": 26,
+      "community": 31,
       "norm_label": "agenteventrepository"
     },
     {
@@ -7690,7 +7750,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory",
-      "community": 59,
+      "community": 31,
       "norm_label": "agent.factory.ts"
     },
     {
@@ -7700,7 +7760,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_chatprovider",
-      "community": 59,
+      "community": 31,
       "norm_label": "chatprovider"
     },
     {
@@ -7710,7 +7770,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_agentinputmessage",
-      "community": 59,
+      "community": 31,
       "norm_label": "agentinputmessage"
     },
     {
@@ -7720,7 +7780,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_agentstreamoptions",
-      "community": 59,
+      "community": 31,
       "norm_label": "agentstreamoptions"
     },
     {
@@ -7730,7 +7790,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_streamingagent",
-      "community": 59,
+      "community": 31,
       "norm_label": "streamingagent"
     },
     {
@@ -7740,7 +7800,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_streamingagent_streamevents",
-      "community": 59,
+      "community": 31,
       "norm_label": ".streamevents()"
     },
     {
@@ -7750,7 +7810,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_bookingconciergeagent",
-      "community": 59,
+      "community": 31,
       "norm_label": "bookingconciergeagent"
     },
     {
@@ -7760,7 +7820,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_createagentoptions",
-      "community": 59,
+      "community": 31,
       "norm_label": "createagentoptions"
     },
     {
@@ -7770,7 +7830,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_shoulduseollama",
-      "community": 59,
+      "community": 31,
       "norm_label": "shoulduseollama()"
     },
     {
@@ -7780,7 +7840,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_builtmodel",
-      "community": 59,
+      "community": 31,
       "norm_label": "builtmodel"
     },
     {
@@ -7790,7 +7850,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_buildollamamodel",
-      "community": 59,
+      "community": 31,
       "norm_label": "buildollamamodel()"
     },
     {
@@ -7800,7 +7860,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_buildnvidiamodel",
-      "community": 59,
+      "community": 31,
       "norm_label": "buildnvidiamodel()"
     },
     {
@@ -7810,7 +7870,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_tolangchainmessage",
-      "community": 59,
+      "community": 31,
       "norm_label": "tolangchainmessage()"
     },
     {
@@ -7820,7 +7880,7 @@
       "source_location": "L98",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_agent_factory_createbookingconciergeagent",
-      "community": 59,
+      "community": 31,
       "norm_label": "createbookingconciergeagent()"
     },
     {
@@ -8020,7 +8080,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events",
-      "community": 26,
+      "community": 31,
       "norm_label": "stream-events.ts"
     },
     {
@@ -8030,7 +8090,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events_agentstreamevent",
-      "community": 26,
+      "community": 31,
       "norm_label": "agentstreamevent"
     },
     {
@@ -8040,7 +8100,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events_isrecord",
-      "community": 26,
+      "community": 31,
       "norm_label": "isrecord()"
     },
     {
@@ -8050,7 +8110,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events_asstring",
-      "community": 26,
+      "community": 31,
       "norm_label": "asstring()"
     },
     {
@@ -8060,7 +8120,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events_chunktext",
-      "community": 26,
+      "community": 31,
       "norm_label": "chunktext()"
     },
     {
@@ -8070,7 +8130,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events_tousagemessage",
-      "community": 26,
+      "community": 31,
       "norm_label": "tousagemessage()"
     },
     {
@@ -8080,7 +8140,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events_parseagentevent",
-      "community": 26,
+      "community": 31,
       "norm_label": "parseagentevent()"
     },
     {
@@ -8090,7 +8150,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_events_extractjsonpayload",
-      "community": 26,
+      "community": 31,
       "norm_label": "extractjsonpayload()"
     },
     {
@@ -8100,7 +8160,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler",
-      "community": 26,
+      "community": 31,
       "norm_label": "stream-handler.ts"
     },
     {
@@ -8110,7 +8170,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_errormessage",
-      "community": 26,
+      "community": 31,
       "norm_label": "errormessage()"
     },
     {
@@ -8120,7 +8180,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_parseifjson",
-      "community": 26,
+      "community": 31,
       "norm_label": "parseifjson()"
     },
     {
@@ -8130,7 +8190,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_arrayorempty",
-      "community": 26,
+      "community": 31,
       "norm_label": "arrayorempty()"
     },
     {
@@ -8140,7 +8200,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_aspositivenumber",
-      "community": 26,
+      "community": 31,
       "norm_label": "aspositivenumber()"
     },
     {
@@ -8150,7 +8210,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_widgetfromtooloutput",
-      "community": 26,
+      "community": 31,
       "norm_label": "widgetfromtooloutput()"
     },
     {
@@ -8160,7 +8220,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_streamhandlerdeps",
-      "community": 26,
+      "community": 31,
       "norm_label": "streamhandlerdeps"
     },
     {
@@ -8170,7 +8230,7 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_defaultdeps",
-      "community": 26,
+      "community": 31,
       "norm_label": "defaultdeps"
     },
     {
@@ -8180,7 +8240,7 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_runagentstreamparams",
-      "community": 59,
+      "community": 31,
       "norm_label": "runagentstreamparams"
     },
     {
@@ -8190,7 +8250,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_runagentstream",
-      "community": 26,
+      "community": 31,
       "norm_label": "runagentstream()"
     },
     {
@@ -8200,7 +8260,7 @@
       "source_location": "L239",
       "_origin": "ast",
       "id": "server_src_modules_chat_agent_stream_handler_streamagentexecution",
-      "community": 59,
+      "community": 31,
       "norm_label": "streamagentexecution()"
     },
     {
@@ -8250,7 +8310,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_src_modules_chat_budget_budget_service_usagemessage",
-      "community": 12,
+      "community": 24,
       "norm_label": "usagemessage"
     },
     {
@@ -8310,7 +8370,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_conversation_service",
-      "community": 28,
+      "community": 14,
       "norm_label": "chat-conversation.service.ts"
     },
     {
@@ -8320,7 +8380,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_conversation_service_message_roles",
-      "community": 24,
+      "community": 14,
       "norm_label": "message_roles"
     },
     {
@@ -8330,7 +8390,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_conversation_service_cleanhistory",
-      "community": 24,
+      "community": 14,
       "norm_label": "cleanhistory()"
     },
     {
@@ -8340,7 +8400,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_conversation_service_startturninput",
-      "community": 28,
+      "community": 14,
       "norm_label": "startturninput"
     },
     {
@@ -8350,7 +8410,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_conversation_service_startturnresult",
-      "community": 28,
+      "community": 14,
       "norm_label": "startturnresult"
     },
     {
@@ -8360,7 +8420,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_conversation_service_completeturninput",
-      "community": 28,
+      "community": 14,
       "norm_label": "completeturninput"
     },
     {
@@ -8440,7 +8500,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_composition",
-      "community": 28,
+      "community": 36,
       "norm_label": "chat.composition.ts"
     },
     {
@@ -8450,7 +8510,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_composition_asstring",
-      "community": 28,
+      "community": 36,
       "norm_label": "asstring()"
     },
     {
@@ -8460,7 +8520,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_composition_tosummarizable",
-      "community": 28,
+      "community": 36,
       "norm_label": "tosummarizable()"
     },
     {
@@ -8470,7 +8530,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_composition_summarymessagerepo",
-      "community": 28,
+      "community": 36,
       "norm_label": "summarymessagerepo"
     },
     {
@@ -8480,7 +8540,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_composition_conversationsummaryservice",
-      "community": 28,
+      "community": 36,
       "norm_label": "conversationsummaryservice"
     },
     {
@@ -8580,7 +8640,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_errors",
-      "community": 179,
+      "community": 20,
       "norm_label": "chat.errors.ts"
     },
     {
@@ -8590,7 +8650,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_errors_labelof",
-      "community": 179,
+      "community": 20,
       "norm_label": "labelof()"
     },
     {
@@ -8600,7 +8660,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_errors_messageof",
-      "community": 179,
+      "community": 20,
       "norm_label": "messageof()"
     },
     {
@@ -8610,7 +8670,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_errors_tochatapierror",
-      "community": 179,
+      "community": 20,
       "norm_label": "tochatapierror()"
     },
     {
@@ -8620,7 +8680,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_errors_tostreamerrorevent",
-      "community": 179,
+      "community": 20,
       "norm_label": "tostreamerrorevent()"
     },
     {
@@ -8630,7 +8690,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_routes",
-      "community": 68,
+      "community": 51,
       "norm_label": "chat.routes.ts"
     },
     {
@@ -8650,7 +8710,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_routes_chatrouter",
-      "community": 61,
+      "community": 51,
       "norm_label": "chatrouter"
     },
     {
@@ -8870,7 +8930,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_service_chatservice_getconversation",
-      "community": 28,
+      "community": 56,
       "norm_label": ".getconversation()"
     },
     {
@@ -8920,7 +8980,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_sse",
-      "community": 12,
+      "community": 51,
       "norm_label": "chat.sse.ts"
     },
     {
@@ -8930,7 +8990,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_sse_ssewriter",
-      "community": 12,
+      "community": 51,
       "norm_label": "ssewriter"
     },
     {
@@ -8940,7 +9000,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_sse_ssewriter_send",
-      "community": 12,
+      "community": 51,
       "norm_label": ".send()"
     },
     {
@@ -8950,7 +9010,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_sse_ssewriter_close",
-      "community": 12,
+      "community": 51,
       "norm_label": ".close()"
     },
     {
@@ -8960,7 +9020,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_sse_openssestream",
-      "community": 12,
+      "community": 51,
       "norm_label": "openssestream()"
     },
     {
@@ -9080,7 +9140,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_types_legacybookingstate",
-      "community": 24,
+      "community": 12,
       "norm_label": "legacybookingstate"
     },
     {
@@ -9100,7 +9160,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_types_streamerrorevent",
-      "community": 179,
+      "community": 20,
       "norm_label": "streamerrorevent"
     },
     {
@@ -9110,7 +9170,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_types_chatstreamevent",
-      "community": 12,
+      "community": 51,
       "norm_label": "chatstreamevent"
     },
     {
@@ -9120,7 +9180,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_types_agentruninput",
-      "community": 12,
+      "community": 31,
       "norm_label": "agentruninput"
     },
     {
@@ -9130,7 +9190,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "server_src_modules_chat_chat_types_agentrunresult",
-      "community": 24,
+      "community": 12,
       "norm_label": "agentrunresult"
     },
     {
@@ -9230,7 +9290,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_mappers",
-      "community": 28,
+      "community": 56,
       "norm_label": "conversation.mappers.ts"
     },
     {
@@ -9240,7 +9300,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_mappers_tolegacymessage",
-      "community": 28,
+      "community": 56,
       "norm_label": "tolegacymessage()"
     },
     {
@@ -9250,7 +9310,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_mappers_tolegacyconversation",
-      "community": 28,
+      "community": 56,
       "norm_label": "tolegacyconversation()"
     },
     {
@@ -9260,7 +9320,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_mappers_viewtolegacyconversation",
-      "community": 28,
+      "community": 56,
       "norm_label": "viewtolegacyconversation()"
     },
     {
@@ -9270,7 +9330,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_repository",
-      "community": 28,
+      "community": 14,
       "norm_label": "conversation.repository.ts"
     },
     {
@@ -9280,7 +9340,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_repository_conversationrow",
-      "community": 28,
+      "community": 14,
       "norm_label": "conversationrow"
     },
     {
@@ -9290,7 +9350,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_repository_columns",
-      "community": 28,
+      "community": 14,
       "norm_label": "columns"
     },
     {
@@ -9300,7 +9360,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_repository_torecord",
-      "community": 28,
+      "community": 26,
       "norm_label": "torecord()"
     },
     {
@@ -9320,7 +9380,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_repository_conversationrepository",
-      "community": 28,
+      "community": 14,
       "norm_label": "conversationrepository"
     },
     {
@@ -9350,7 +9410,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_chatwidget",
-      "community": 28,
+      "community": 14,
       "norm_label": "chatwidget"
     },
     {
@@ -9360,7 +9420,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_bookingsummarypayload",
-      "community": 28,
+      "community": 12,
       "norm_label": "bookingsummarypayload"
     },
     {
@@ -9370,7 +9430,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_conversationrecord",
-      "community": 28,
+      "community": 14,
       "norm_label": "conversationrecord"
     },
     {
@@ -9380,7 +9440,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_createconversationinput",
-      "community": 28,
+      "community": 14,
       "norm_label": "createconversationinput"
     },
     {
@@ -9390,7 +9450,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_conversationlookup",
-      "community": 28,
+      "community": 14,
       "norm_label": "conversationlookup"
     },
     {
@@ -9410,7 +9470,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_chatmessage",
-      "community": 28,
+      "community": 14,
       "norm_label": "chatmessage"
     },
     {
@@ -9440,7 +9500,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_chathistoryitem",
-      "community": 28,
+      "community": 14,
       "norm_label": "chathistoryitem"
     },
     {
@@ -9450,7 +9510,7 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_conversationview",
-      "community": 28,
+      "community": 56,
       "norm_label": "conversationview"
     },
     {
@@ -9520,7 +9580,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_legacychatmessage",
-      "community": 28,
+      "community": 56,
       "norm_label": "legacychatmessage"
     },
     {
@@ -9530,7 +9590,7 @@
       "source_location": "L166",
       "_origin": "ast",
       "id": "server_src_modules_chat_conversation_types_legacyconversation",
-      "community": 28,
+      "community": 56,
       "norm_label": "legacyconversation"
     },
     {
@@ -9580,7 +9640,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "server_src_modules_chat_message_repository_tomessage",
-      "community": 28,
+      "community": 26,
       "norm_label": "tomessage()"
     },
     {
@@ -9600,7 +9660,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "server_src_modules_chat_message_repository_messagerepository",
-      "community": 28,
+      "community": 50,
       "norm_label": "messagerepository"
     },
     {
@@ -9620,7 +9680,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_src_modules_chat_prompts_system_prompt_buildsystemprompt",
-      "community": 59,
+      "community": 31,
       "norm_label": "buildsystemprompt()"
     },
     {
@@ -9630,7 +9690,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils",
-      "community": 172,
+      "community": 31,
       "norm_label": "date.utils.ts"
     },
     {
@@ -9640,7 +9700,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils_dateformatter",
-      "community": 172,
+      "community": 31,
       "norm_label": "dateformatter"
     },
     {
@@ -9650,7 +9710,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils_timeformatter",
-      "community": 172,
+      "community": 31,
       "norm_label": "timeformatter"
     },
     {
@@ -9660,7 +9720,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils_dateinput",
-      "community": 172,
+      "community": 31,
       "norm_label": "dateinput"
     },
     {
@@ -9670,7 +9730,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils_formatshowdate",
-      "community": 172,
+      "community": 31,
       "norm_label": "formatshowdate()"
     },
     {
@@ -9680,7 +9740,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils_formatshowtime",
-      "community": 172,
+      "community": 31,
       "norm_label": "formatshowtime()"
     },
     {
@@ -9690,7 +9750,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils_gettodaydatestring",
-      "community": 172,
+      "community": 31,
       "norm_label": "gettodaydatestring()"
     },
     {
@@ -9700,7 +9760,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_src_modules_chat_utils_date_utils_getrelativedatelabel",
-      "community": 172,
+      "community": 31,
       "norm_label": "getrelativedatelabel()"
     },
     {
@@ -9870,7 +9930,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_context_context_repository",
-      "community": 50,
+      "community": 6,
       "norm_label": "context.repository.ts"
     },
     {
@@ -9880,7 +9940,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_src_modules_context_context_repository_pastbookingrow",
-      "community": 50,
+      "community": 6,
       "norm_label": "pastbookingrow"
     },
     {
@@ -9900,7 +9960,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_context_context_serializer",
-      "community": 50,
+      "community": 17,
       "norm_label": "context.serializer.ts"
     },
     {
@@ -9910,7 +9970,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_src_modules_context_context_serializer_context_limits",
-      "community": 50,
+      "community": 17,
       "norm_label": "context_limits"
     },
     {
@@ -9920,7 +9980,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_src_modules_context_context_serializer_contextserializer",
-      "community": 50,
+      "community": 17,
       "norm_label": "contextserializer"
     },
     {
@@ -9930,7 +9990,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_src_modules_context_context_serializer_contextserializer_serialize",
-      "community": 50,
+      "community": 17,
       "norm_label": ".serialize()"
     },
     {
@@ -9940,7 +10000,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_context_context_types",
-      "community": 50,
+      "community": 17,
       "norm_label": "context.types.ts"
     },
     {
@@ -9960,7 +10020,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "server_src_modules_context_context_types_agentcontext",
-      "community": 50,
+      "community": 17,
       "norm_label": "agentcontext"
     },
     {
@@ -9970,7 +10030,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_middleware",
-      "community": 180,
+      "community": 63,
       "norm_label": "idempotency.middleware.ts"
     },
     {
@@ -9980,7 +10040,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_middleware_readkey",
-      "community": 180,
+      "community": 63,
       "norm_label": "readkey()"
     },
     {
@@ -9990,7 +10050,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_middleware_idempotencymiddleware",
-      "community": 180,
+      "community": 63,
       "norm_label": "idempotencymiddleware()"
     },
     {
@@ -10000,7 +10060,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_middleware_recordresponse",
-      "community": 180,
+      "community": 63,
       "norm_label": "recordresponse()"
     },
     {
@@ -10010,7 +10070,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_repository",
-      "community": 63,
+      "community": 6,
       "norm_label": "idempotency.repository.ts"
     },
     {
@@ -10020,7 +10080,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_repository_idempotencyrow",
-      "community": 63,
+      "community": 6,
       "norm_label": "idempotencyrow"
     },
     {
@@ -10030,7 +10090,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_repository_columns",
-      "community": 63,
+      "community": 6,
       "norm_label": "columns"
     },
     {
@@ -10040,7 +10100,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_repository_torecord",
-      "community": 63,
+      "community": 26,
       "norm_label": "torecord()"
     },
     {
@@ -10150,7 +10210,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_types",
-      "community": 63,
+      "community": 6,
       "norm_label": "idempotency.types.ts"
     },
     {
@@ -10160,7 +10220,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_types_idempotencystatus",
-      "community": 63,
+      "community": 6,
       "norm_label": "idempotencystatus"
     },
     {
@@ -10170,7 +10230,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_src_modules_idempotency_idempotency_types_idempotencyrecord",
-      "community": 63,
+      "community": 6,
       "norm_label": "idempotencyrecord"
     },
     {
@@ -10280,7 +10340,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "server_src_modules_inventory_inventory_service_inventoryservice_checkseatsavailability",
-      "community": 14,
+      "community": 30,
       "norm_label": ".checkseatsavailability()"
     },
     {
@@ -10320,7 +10380,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "server_src_modules_inventory_inventory_service_inventoryservice_releaseseatsownedby",
-      "community": 18,
+      "community": 30,
       "norm_label": ".releaseseatsownedby()"
     },
     {
@@ -10410,7 +10470,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store",
-      "community": 14,
+      "community": 30,
       "norm_label": "seat-hold-store.ts"
     },
     {
@@ -10420,7 +10480,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seathold",
-      "community": 14,
+      "community": 30,
       "norm_label": "seathold"
     },
     {
@@ -10430,7 +10490,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_holdattempt",
-      "community": 14,
+      "community": 30,
       "norm_label": "holdattempt"
     },
     {
@@ -10440,7 +10500,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore",
-      "community": 14,
+      "community": 30,
       "norm_label": "seatholdstore"
     },
     {
@@ -10450,7 +10510,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_formatkey",
-      "community": 14,
+      "community": 30,
       "norm_label": ".formatkey()"
     },
     {
@@ -10460,7 +10520,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_holdseatsatomic",
-      "community": 14,
+      "community": 30,
       "norm_label": ".holdseatsatomic()"
     },
     {
@@ -10470,7 +10530,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_releaseseats",
-      "community": 14,
+      "community": 30,
       "norm_label": ".releaseseats()"
     },
     {
@@ -10480,7 +10540,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_releaseseatsownedby",
-      "community": 14,
+      "community": 30,
       "norm_label": ".releaseseatsownedby()"
     },
     {
@@ -10490,7 +10550,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_isseatheld",
-      "community": 14,
+      "community": 30,
       "norm_label": ".isseatheld()"
     },
     {
@@ -10500,7 +10560,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_getseathold",
-      "community": 14,
+      "community": 30,
       "norm_label": ".getseathold()"
     },
     {
@@ -10510,7 +10570,7 @@
       "source_location": "L84",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_listheldseatids",
-      "community": 14,
+      "community": 30,
       "norm_label": ".listheldseatids()"
     },
     {
@@ -10520,7 +10580,7 @@
       "source_location": "L96",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_sweepexpired",
-      "community": 14,
+      "community": 30,
       "norm_label": ".sweepexpired()"
     },
     {
@@ -10530,7 +10590,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_seatholdstore_clear",
-      "community": 14,
+      "community": 30,
       "norm_label": ".clear()"
     },
     {
@@ -10540,7 +10600,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_hold_store_ts_docref_adr_0003",
-      "community": 14,
+      "community": 30,
       "norm_label": "adr-0003"
     },
     {
@@ -10550,7 +10610,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_state_machine",
-      "community": 175,
+      "community": 20,
       "norm_label": "seat-state-machine.ts"
     },
     {
@@ -10560,7 +10620,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_state_machine_seat_states",
-      "community": 175,
+      "community": 20,
       "norm_label": "seat_states"
     },
     {
@@ -10570,7 +10630,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_state_machine_seatstate",
-      "community": 175,
+      "community": 20,
       "norm_label": "seatstate"
     },
     {
@@ -10580,7 +10640,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_state_machine_seattransitionoptions",
-      "community": 175,
+      "community": 20,
       "norm_label": "seattransitionoptions"
     },
     {
@@ -10590,7 +10650,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_state_machine_islistedtransition",
-      "community": 175,
+      "community": 20,
       "norm_label": "islistedtransition()"
     },
     {
@@ -10600,7 +10660,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_state_machine_isvalidseattransition",
-      "community": 175,
+      "community": 20,
       "norm_label": "isvalidseattransition()"
     },
     {
@@ -10610,7 +10670,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "server_src_modules_inventory_seat_state_machine_assertseattransition",
-      "community": 175,
+      "community": 20,
       "norm_label": "assertseattransition()"
     },
     {
@@ -10620,7 +10680,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_inventory_sql_helpers",
-      "community": 22,
+      "community": 18,
       "norm_label": "sql-helpers.ts"
     },
     {
@@ -10630,7 +10690,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_src_modules_inventory_sql_helpers_textarray",
-      "community": 22,
+      "community": 18,
       "norm_label": "textarray()"
     },
     {
@@ -10820,7 +10880,7 @@
       "source_location": "L202",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_repository_memoryrepository",
-      "community": 57,
+      "community": 27,
       "norm_label": "memoryrepository"
     },
     {
@@ -10830,7 +10890,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_retriever",
-      "community": 50,
+      "community": 27,
       "norm_label": "memory.retriever.ts"
     },
     {
@@ -10840,7 +10900,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_retriever_retrievememoriesparams",
-      "community": 50,
+      "community": 27,
       "norm_label": "retrievememoriesparams"
     },
     {
@@ -11010,7 +11070,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_types_intent_types",
-      "community": 50,
+      "community": 27,
       "norm_label": "intent_types"
     },
     {
@@ -11020,7 +11080,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_types_intenttype",
-      "community": 50,
+      "community": 27,
       "norm_label": "intenttype"
     },
     {
@@ -11080,7 +11140,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_types_memory",
-      "community": 50,
+      "community": 17,
       "norm_label": "memory"
     },
     {
@@ -11160,7 +11220,7 @@
       "source_location": "L99",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_types_userpreference",
-      "community": 50,
+      "community": 17,
       "norm_label": "userpreference"
     },
     {
@@ -11370,7 +11430,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_vector_store",
-      "community": 62,
+      "community": 27,
       "norm_label": "memory.vector-store.ts"
     },
     {
@@ -11380,7 +11440,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_src_modules_memory_memory_vector_store_memorysearchparams",
-      "community": 62,
+      "community": 27,
       "norm_label": "memorysearchparams"
     },
     {
@@ -11470,7 +11530,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_src_modules_memory_user_preference_repository_topreference",
-      "community": 28,
+      "community": 26,
       "norm_label": "topreference()"
     },
     {
@@ -11550,7 +11610,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_repository",
-      "community": 22,
+      "community": 6,
       "norm_label": "reservations.repository.ts"
     },
     {
@@ -11560,7 +11620,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_repository_reservationrow",
-      "community": 22,
+      "community": 6,
       "norm_label": "reservationrow"
     },
     {
@@ -11570,7 +11630,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_repository_columns",
-      "community": 22,
+      "community": 6,
       "norm_label": "columns"
     },
     {
@@ -11580,7 +11640,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_repository_torecord",
-      "community": 28,
+      "community": 6,
       "norm_label": "torecord()"
     },
     {
@@ -11590,7 +11650,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_repository_detailrow",
-      "community": 22,
+      "community": 6,
       "norm_label": "detailrow"
     },
     {
@@ -11670,7 +11730,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_service_reservationservice_constructor",
-      "community": 90,
+      "community": 25,
       "norm_label": ".constructor()"
     },
     {
@@ -11740,7 +11800,7 @@
       "source_location": "L167",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_service_expirestalereservations",
-      "community": 61,
+      "community": 22,
       "norm_label": "expirestalereservations()"
     },
     {
@@ -11750,7 +11810,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_types",
-      "community": 22,
+      "community": 16,
       "norm_label": "reservations.types.ts"
     },
     {
@@ -11760,7 +11820,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_types_reservationstatus",
-      "community": 22,
+      "community": 16,
       "norm_label": "reservationstatus"
     },
     {
@@ -11780,7 +11840,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_types_reservationshowsummary",
-      "community": 22,
+      "community": 16,
       "norm_label": "reservationshowsummary"
     },
     {
@@ -11790,7 +11850,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_types_reservationdetail",
-      "community": 22,
+      "community": 49,
       "norm_label": "reservationdetail"
     },
     {
@@ -11800,7 +11860,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_types_createreservationinput",
-      "community": 22,
+      "community": 16,
       "norm_label": "createreservationinput"
     },
     {
@@ -11810,7 +11870,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_types_holdreservationseatsinput",
-      "community": 22,
+      "community": 16,
       "norm_label": "holdreservationseatsinput"
     },
     {
@@ -11820,7 +11880,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "server_src_modules_reservations_reservations_types_expiredreservation",
-      "community": 22,
+      "community": 16,
       "norm_label": "expiredreservation"
     },
     {
@@ -11830,7 +11890,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_modules_shows_imdb_client",
-      "community": 17,
+      "community": 6,
       "norm_label": "imdb.client.ts"
     },
     {
@@ -11840,7 +11900,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "server_src_modules_shows_imdb_client_nullable",
-      "community": 17,
+      "community": 6,
       "norm_label": "nullable()"
     },
     {
@@ -11850,7 +11910,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_src_modules_shows_imdb_client_popularmovieschema",
-      "community": 17,
+      "community": 6,
       "norm_label": "popularmovieschema"
     },
     {
@@ -11860,7 +11920,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "server_src_modules_shows_imdb_client_moviedetailsschema",
-      "community": 17,
+      "community": 6,
       "norm_label": "moviedetailsschema"
     },
     {
@@ -11870,7 +11930,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "server_src_modules_shows_imdb_client_moviedetails",
-      "community": 17,
+      "community": 6,
       "norm_label": "moviedetails"
     },
     {
@@ -11910,7 +11970,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "server_src_modules_shows_imdb_client_tonewmovie",
-      "community": 17,
+      "community": 6,
       "norm_label": "tonewmovie()"
     },
     {
@@ -11920,7 +11980,7 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "server_src_modules_shows_imdb_client_providerget",
-      "community": 17,
+      "community": 6,
       "norm_label": "providerget()"
     },
     {
@@ -12490,7 +12550,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_src_modules_users_users_service_createusersservice",
-      "community": 17,
+      "community": 20,
       "norm_label": "createusersservice()"
     },
     {
@@ -12620,7 +12680,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_src_utils_api_error",
-      "community": 93,
+      "community": 20,
       "norm_label": "api-error.ts"
     },
     {
@@ -12630,7 +12690,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierrordetail",
-      "community": 56,
+      "community": 170,
       "norm_label": "apierrordetail"
     },
     {
@@ -12640,7 +12700,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierroroptions",
-      "community": 93,
+      "community": 20,
       "norm_label": "apierroroptions"
     },
     {
@@ -12650,7 +12710,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_src_utils_api_error_ofoptions",
-      "community": 93,
+      "community": 20,
       "norm_label": "ofoptions"
     },
     {
@@ -12660,7 +12720,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror",
-      "community": 17,
+      "community": 20,
       "norm_label": "apierror"
     },
     {
@@ -12670,7 +12730,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_constructor",
-      "community": 17,
+      "community": 20,
       "norm_label": ".constructor()"
     },
     {
@@ -12680,7 +12740,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_of",
-      "community": 17,
+      "community": 20,
       "norm_label": ".of()"
     },
     {
@@ -12690,7 +12750,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_badrequest",
-      "community": 17,
+      "community": 20,
       "norm_label": ".badrequest()"
     },
     {
@@ -12700,7 +12760,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_unauthorized",
-      "community": 17,
+      "community": 20,
       "norm_label": ".unauthorized()"
     },
     {
@@ -12710,7 +12770,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_forbidden",
-      "community": 17,
+      "community": 20,
       "norm_label": ".forbidden()"
     },
     {
@@ -12720,7 +12780,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_notfound",
-      "community": 17,
+      "community": 20,
       "norm_label": ".notfound()"
     },
     {
@@ -12730,7 +12790,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_conflict",
-      "community": 17,
+      "community": 20,
       "norm_label": ".conflict()"
     },
     {
@@ -12740,7 +12800,7 @@
       "source_location": "L75",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_toomanyrequests",
-      "community": 17,
+      "community": 20,
       "norm_label": ".toomanyrequests()"
     },
     {
@@ -12750,7 +12810,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_serviceunavailable",
-      "community": 17,
+      "community": 20,
       "norm_label": ".serviceunavailable()"
     },
     {
@@ -12760,7 +12820,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_badgateway",
-      "community": 17,
+      "community": 20,
       "norm_label": ".badgateway()"
     },
     {
@@ -12770,7 +12830,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "server_src_utils_api_error_apierror_internal",
-      "community": 17,
+      "community": 20,
       "norm_label": ".internal()"
     },
     {
@@ -12780,7 +12840,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "server_src_utils_api_error_isapierror",
-      "community": 93,
+      "community": 62,
       "norm_label": "isapierror()"
     },
     {
@@ -12950,7 +13010,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "server_src_utils_error_codes_codewithstatus",
-      "community": 17,
+      "community": 20,
       "norm_label": "codewithstatus"
     },
     {
@@ -12980,7 +13040,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_src_utils_pg_values_todate",
-      "community": 28,
+      "community": 26,
       "norm_label": "todate()"
     },
     {
@@ -13050,7 +13110,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_admin_test",
-      "community": 1,
+      "community": 163,
       "norm_label": "admin.test.ts"
     },
     {
@@ -13240,7 +13300,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_auth_cookie_test",
-      "community": 177,
+      "community": 70,
       "norm_label": "auth-cookie.test.ts"
     },
     {
@@ -13510,7 +13570,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_budget_test",
-      "community": 1,
+      "community": 163,
       "norm_label": "budget.test.ts"
     },
     {
@@ -13610,7 +13670,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_test_chat_context_test_load",
-      "community": 50,
+      "community": 17,
       "norm_label": "load()"
     },
     {
@@ -13750,7 +13810,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_test_chat_service_test_load",
-      "community": 28,
+      "community": 169,
       "norm_label": "load()"
     },
     {
@@ -13970,7 +14030,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_concurrency_test",
-      "community": 14,
+      "community": 30,
       "norm_label": "concurrency.test.ts"
     },
     {
@@ -14010,7 +14070,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_test_conversation_repository_test_load",
-      "community": 28,
+      "community": 14,
       "norm_label": "load()"
     },
     {
@@ -14020,7 +14080,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_cors_http_test",
-      "community": 1,
+      "community": 163,
       "norm_label": "cors-http.test.ts"
     },
     {
@@ -14030,7 +14090,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "server_test_cors_http_test_preflight",
-      "community": 1,
+      "community": 163,
       "norm_label": "preflight()"
     },
     {
@@ -14240,7 +14300,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_helpers_smoke_test",
-      "community": 1,
+      "community": 163,
       "norm_label": "smoke.test.ts"
     },
     {
@@ -14270,7 +14330,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "server_test_helpers_test_db_revivepool",
-      "community": 1,
+      "community": 163,
       "norm_label": "revivepool()"
     },
     {
@@ -14280,7 +14340,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "server_test_helpers_test_db_testdb",
-      "community": 1,
+      "community": 163,
       "norm_label": "testdb"
     },
     {
@@ -14290,7 +14350,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "server_test_helpers_test_db_starttestdb",
-      "community": 1,
+      "community": 163,
       "norm_label": "starttestdb()"
     },
     {
@@ -14350,7 +14410,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_test_message_repository_test_repo",
-      "community": 165,
+      "community": 28,
       "norm_label": "repo()"
     },
     {
@@ -14360,7 +14420,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_origin_guard_test",
-      "community": 176,
+      "community": 20,
       "norm_label": "origin-guard.test.ts"
     },
     {
@@ -14370,7 +14430,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_test_origin_guard_test_allowed",
-      "community": 176,
+      "community": 20,
       "norm_label": "allowed"
     },
     {
@@ -14380,7 +14440,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "server_test_origin_guard_test_run",
-      "community": 176,
+      "community": 20,
       "norm_label": "run()"
     },
     {
@@ -14500,7 +14560,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_statemachines_test",
-      "community": 175,
+      "community": 20,
       "norm_label": "statemachines.test.ts"
     },
     {
@@ -14560,7 +14620,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_test_users_test",
-      "community": 1,
+      "community": 163,
       "norm_label": "users.test.ts"
     },
     {
@@ -14570,7 +14630,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "server_test_users_test_seedbooking",
-      "community": 1,
+      "community": 163,
       "norm_label": "seedbooking()"
     },
     {
@@ -14580,7 +14640,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "server_test_users_test_makeservice",
-      "community": 1,
+      "community": 6,
       "norm_label": "makeservice()"
     },
     {
@@ -17110,7 +17170,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "server_src_middlewares_auth_middleware_optionalprotect",
-      "community": 68,
+      "community": 51,
       "norm_label": "optionalprotect"
     },
     {
@@ -18975,7 +19035,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_assets_assets",
@@ -19041,7 +19101,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_assets_assets_assets",
@@ -19256,7 +19316,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/DateSelect.jsx",
-      "source_location": "L6",
+      "source_location": "L2",
       "weight": 1.0,
       "source": "client_src_components_dateselect",
       "target": "client_src_components_dateselect_dateselect",
@@ -19266,10 +19326,10 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L5",
+      "source_file": "client/src/pages/SeatLayout.jsx",
+      "source_location": "L6",
       "weight": 1.0,
-      "source": "client_src_pages_moviedetails",
+      "source": "client_src_pages_seatlayout",
       "target": "client_src_components_dateselect",
       "confidence_score": 1.0
     },
@@ -19277,10 +19337,10 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L5",
+      "source_file": "client/src/pages/SeatLayout.jsx",
+      "source_location": "L6",
       "weight": 1.0,
-      "source": "client_src_pages_moviedetails",
+      "source": "client_src_pages_seatlayout",
       "target": "client_src_components_dateselect_dateselect",
       "confidence_score": 1.0
     },
@@ -19668,7 +19728,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_components_loading",
@@ -19767,7 +19827,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_components_loading_loading",
@@ -20132,7 +20192,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_components_youmaylike",
@@ -20143,7 +20203,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_components_youmaylike_youmaylike",
@@ -20431,10 +20491,10 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L7",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L9",
       "weight": 1.0,
-      "source": "client_src_components_chat_bookingassistant",
+      "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_agentthinking_agentthinking",
       "confidence_score": 1.0
     },
@@ -20442,10 +20502,10 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L7",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L9",
       "weight": 1.0,
-      "source": "client_src_components_chat_bookingassistant",
+      "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_agentthinking_agentthinking_agentthinking",
       "confidence_score": 1.0
     },
@@ -20464,7 +20524,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_bookingprogress_bookingprogress",
@@ -20475,7 +20535,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_bookingprogress_bookingprogress_bookingprogress",
@@ -20486,7 +20546,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_chatheader",
@@ -20497,7 +20557,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_chatheader_chatheader",
@@ -20508,7 +20568,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_chatinput",
@@ -20519,7 +20579,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_chatinput_chatinput",
@@ -20530,7 +20590,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_chatmessagelist",
@@ -20541,7 +20601,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_components_chat_chatmessagelist_chatmessagelist",
@@ -20574,7 +20634,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L2",
+      "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_context_appcontext",
@@ -20585,7 +20645,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L2",
+      "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant",
       "target": "client_src_context_appcontext_useappcontext",
@@ -20597,7 +20657,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "client/src/components/chat/BookingAssistant.jsx",
-      "source_location": "L24",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingassistant_bookingassistant",
       "target": "client_src_components_chat_hooks_usechatstream_usechatstream"
@@ -20618,7 +20678,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingProgress/BookingProgress.jsx",
-      "source_location": "L4",
+      "source_location": "L1",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingprogress_bookingprogress",
       "target": "client_src_components_chat_agent_constants",
@@ -20629,7 +20689,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingProgress/BookingProgress.jsx",
-      "source_location": "L4",
+      "source_location": "L1",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingprogress_bookingprogress",
       "target": "client_src_components_chat_agent_constants_step_metadata",
@@ -20639,7 +20699,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/BookingProgress/BookingProgress.jsx",
-      "source_location": "L13",
+      "source_location": "L12",
       "weight": 1.0,
       "source": "client_src_components_chat_bookingprogress_bookingprogress",
       "target": "client_src_components_chat_bookingprogress_bookingprogress_bookingprogress",
@@ -20649,7 +20709,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatHeader.jsx",
-      "source_location": "L3",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_components_chat_chatheader",
       "target": "client_src_components_chat_chatheader_chatheader",
@@ -20659,7 +20719,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatInput.jsx",
-      "source_location": "L4",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_components_chat_chatinput",
       "target": "client_src_components_chat_chatinput_chatinput",
@@ -20669,10 +20729,40 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L11",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "client_src_components_chat_chatmessagelist",
+      "target": "client_src_components_chat_chatmessagelist_assistantmark",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L55",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_chatmessagelist_chatmessagelist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "client_src_components_chat_chatmessagelist",
+      "target": "client_src_components_chat_chatmessagelist_typingdots",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "client/src/components/chat/ChatMessageList.jsx",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "client_src_components_chat_chatmessagelist",
+      "target": "client_src_components_chat_chatmessagelist_welcome",
       "confidence_score": 1.0
     },
     {
@@ -20680,7 +20770,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L9",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_chatmessagemarkdown",
@@ -20691,7 +20781,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L9",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_chatmessagemarkdown_chatmessagemarkdown",
@@ -20702,7 +20792,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L8",
+      "source_location": "L10",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_quickprompts",
@@ -20713,7 +20803,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L8",
+      "source_location": "L10",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_quickprompts_quickprompts",
@@ -20724,7 +20814,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L2",
+      "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_bookingticketwidget",
@@ -20735,7 +20825,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L2",
+      "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_bookingticketwidget_bookingticketwidget",
@@ -20746,7 +20836,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_genrechipswidget",
@@ -20757,7 +20847,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_genrechipswidget_genrechipswidget",
@@ -20768,7 +20858,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_moviegridwidget",
@@ -20779,7 +20869,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_moviegridwidget_moviegridwidget",
@@ -20790,7 +20880,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_seatpickerwidget",
@@ -20801,7 +20891,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_seatpickerwidget_seatpickerwidget",
@@ -20812,7 +20902,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_showtimeswidget",
@@ -20823,7 +20913,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_showtimeswidget_showtimeswidget",
@@ -20834,7 +20924,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_toolthinkingwidget",
@@ -20845,7 +20935,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/ChatMessageList.jsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "client_src_components_chat_chatmessagelist",
       "target": "client_src_components_chat_widgets_toolthinkingwidget_toolthinkingwidget",
@@ -20875,7 +20965,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/QuickPrompts.jsx",
-      "source_location": "L10",
+      "source_location": "L9",
       "weight": 1.0,
       "source": "client_src_components_chat_quickprompts",
       "target": "client_src_components_chat_quickprompts_quickprompts",
@@ -21736,7 +21826,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/BookingTicketWidget.jsx",
-      "source_location": "L60",
+      "source_location": "L29",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_bookingticketwidget_bookingticketwidget",
       "target": "client_src_components_chat_widgets_bookingticketwidget_formatshowdatetime",
@@ -21746,7 +21836,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/GenreChipsWidget.jsx",
-      "source_location": "L12",
+      "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_genrechipswidget",
       "target": "client_src_components_chat_widgets_genrechipswidget_genrechipswidget",
@@ -21776,7 +21866,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_seatpickerwidget",
       "target": "client_src_components_chat_widgets_seatpickerwidget_left_cols",
@@ -21786,7 +21876,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L8",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "client_src_components_chat_widgets_seatpickerwidget",
+      "target": "client_src_components_chat_widgets_seatpickerwidget_legend",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_seatpickerwidget",
       "target": "client_src_components_chat_widgets_seatpickerwidget_right_cols",
@@ -21796,7 +21896,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_seatpickerwidget",
       "target": "client_src_components_chat_widgets_seatpickerwidget_rows",
@@ -21806,10 +21906,20 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L32",
+      "source_location": "L37",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_seatpickerwidget",
       "target": "client_src_components_chat_widgets_seatpickerwidget_seatpickerwidget",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "client_src_components_chat_widgets_seatpickerwidget",
+      "target": "client_src_components_chat_widgets_seatpickerwidget_sortseats",
       "confidence_score": 1.0
     },
     {
@@ -21817,7 +21927,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L4",
+      "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_seatpickerwidget",
       "target": "client_src_context_appcontext",
@@ -21828,11 +21938,22 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L4",
+      "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_seatpickerwidget",
       "target": "client_src_context_appcontext_useappcontext",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "client_src_components_chat_widgets_seatpickerwidget_seatpickerwidget",
+      "target": "client_src_components_chat_widgets_seatpickerwidget_sortseats",
+      "confidence_score": 0.5
     },
     {
       "relation": "calls",
@@ -21840,7 +21961,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "client/src/components/chat/widgets/SeatPickerWidget.jsx",
-      "source_location": "L33",
+      "source_location": "L38",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_seatpickerwidget_seatpickerwidget",
       "target": "client_src_context_appcontext_useappcontext"
@@ -21849,10 +21970,31 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/components/chat/widgets/ShowtimesWidget.jsx",
-      "source_location": "L14",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "client_src_components_chat_widgets_showtimeswidget",
+      "target": "client_src_components_chat_widgets_showtimeswidget_availability",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "client/src/components/chat/widgets/ShowtimesWidget.jsx",
+      "source_location": "L21",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_showtimeswidget",
       "target": "client_src_components_chat_widgets_showtimeswidget_showtimeswidget",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "client/src/components/chat/widgets/ShowtimesWidget.jsx",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "client_src_components_chat_widgets_showtimeswidget_showtimeswidget",
+      "target": "client_src_components_chat_widgets_showtimeswidget_availability",
       "confidence_score": 1.0
     },
     {
@@ -21862,7 +22004,7 @@
       "source_location": "L3",
       "weight": 1.0,
       "source": "client_src_components_chat_widgets_toolthinkingwidget",
-      "target": "client_src_components_chat_widgets_toolthinkingwidget_tool_config",
+      "target": "client_src_components_chat_widgets_toolthinkingwidget_tool_labels",
       "confidence_score": 1.0
     },
     {
@@ -22218,7 +22360,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_context_appcontext",
@@ -22251,7 +22393,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_context_appcontext",
@@ -22614,7 +22756,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_context_appcontext_useappcontext",
@@ -22625,7 +22767,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L22",
+      "source_location": "L21",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails_moviedetails",
       "target": "client_src_context_appcontext_useappcontext",
@@ -22680,7 +22822,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_context_appcontext_useappcontext",
@@ -22691,7 +22833,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L39",
+      "source_location": "L41",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout_seatlayout",
       "target": "client_src_context_appcontext_useappcontext",
@@ -22920,7 +23062,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_lib_isotimeformat",
@@ -22931,7 +23073,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_lib_isotimeformat_isotimeformat",
@@ -22942,7 +23084,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L178",
+      "source_location": "L218",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout_seatlayout",
       "target": "client_src_lib_isotimeformat_isotimeformat",
@@ -23105,7 +23247,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L94",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails_moviedetails",
       "target": "client_src_lib_timeformat_timeformat",
@@ -23272,7 +23414,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_pages_moviedetails_languagename",
@@ -23282,7 +23424,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L20",
+      "source_location": "L19",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails",
       "target": "client_src_pages_moviedetails_moviedetails",
@@ -23293,7 +23435,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/MovieDetails.jsx",
-      "source_location": "L59",
+      "source_location": "L58",
       "weight": 1.0,
       "source": "client_src_pages_moviedetails_moviedetails",
       "target": "client_src_pages_moviedetails_languagename",
@@ -23333,7 +23475,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_pages_seatlayout_grouprows",
@@ -23343,7 +23485,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_pages_seatlayout_legenditem",
@@ -23353,7 +23495,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "client/src/pages/SeatLayout.jsx",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0,
       "source": "client_src_pages_seatlayout",
       "target": "client_src_pages_seatlayout_seatlayout",

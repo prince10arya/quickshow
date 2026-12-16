@@ -9,5 +9,4 @@ export const authRouter = Router();
 
 authRouter.post('/register', validate(registerSchemas), asyncHandler(authController.register));
 authRouter.post('/login', validate(loginSchemas), asyncHandler(authController.login));
-authRouter.post('/logout', asyncHandler(authController.logout));
 authRouter.get('/me', protect, asyncHandler(authController.me));

@@ -7,12 +7,19 @@ const booleanString = z
   .default('false')
   .transform((value) => value === 'true');
 
+const MIN_JWT_SECRET_LENGTH = 32;
+/** Only used outside production, so a missing secret never silently weakens a deployed server. */
+const DEV_JWT_SECRET = 'quickshow-dev-only-jwt-secret-do-not-use-in-production';
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
     /** Browser origin(s) allowed to call the API. Comma-separated; trailing slashes and paths are ignored. */
     CLIENT_URL: z.string().optional(),
+
+    /** Signs login JWTs (HS256). Required in production; development and test fall back to a fixed dev secret. */
+    JWT_SECRET: z.string().optional(),
 
     // Postgres
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
@@ -51,7 +58,14 @@ const envSchema = z
     VERCEL: z.string().optional(),
   })
   .superRefine((value, ctx) => {
-    // The origin guard and CORS both need the exact client origin, so production must not guess it.
+    if (value.NODE_ENV === 'production' && (value.JWT_SECRET?.length ?? 0) < MIN_JWT_SECRET_LENGTH) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_SECRET'],
+        message: `JWT_SECRET is required in production and must be at least ${MIN_JWT_SECRET_LENGTH} characters`,
+      });
+    }
+    // CORS needs the exact client origin, so production must not guess it.
     if (value.NODE_ENV === 'production' && !value.CLIENT_URL?.trim()) {
       ctx.addIssue({ code: 'custom', path: ['CLIENT_URL'], message: 'CLIENT_URL is required in production' });
       return;
@@ -62,7 +76,11 @@ const envSchema = z
       ctx.addIssue({ code: 'custom', path: ['CLIENT_URL'], message: (error as Error).message });
     }
   })
-  .transform((value) => ({ ...value, CLIENT_ORIGINS: parseClientOrigins(value.CLIENT_URL) }));
+  .transform((value) => ({
+    ...value,
+    JWT_SECRET: value.JWT_SECRET || DEV_JWT_SECRET,
+    CLIENT_ORIGINS: parseClientOrigins(value.CLIENT_URL),
+  }));
 
 export type Env = z.infer<typeof envSchema>;
 

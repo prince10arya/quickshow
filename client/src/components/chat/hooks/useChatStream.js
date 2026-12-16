@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAppContext } from '../../../context/AppContext';
+import { getToken } from '../../../services/token.js';
 import { agentEventReducer, INITIAL_AGENT_EVENTS } from '../agent/eventReducer.js';
 import { selectActivities, selectCurrentActivity, selectAgentStatus, selectThinkingSteps } from '../agent/activityUtils.js';
 import { selectCurrentBookingStep, selectCompletedSteps } from '../agent/bookingProgress.js';
@@ -156,8 +157,10 @@ export const useChatStream = () => {
           isGuest: !user,
         });
 
+        const token = getToken();
         const headers = {
           'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         };
 
         const payload = {
@@ -175,7 +178,6 @@ export const useChatStream = () => {
         const response = await fetch(`${baseUrl}/api/chat/stream`, {
           method: 'POST',
           headers,
-          credentials: 'include', // send the session cookie
           body: JSON.stringify(payload),
           signal: controller.signal,
         });

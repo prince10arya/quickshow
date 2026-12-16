@@ -3,35 +3,28 @@ import { ApiError } from '../../utils/api-error.js';
 import { usersRepository } from '../users/users.repository.js';
 import type { PublicUser } from '../users/users.types.js';
 import type { LoginBody, RegisterBody } from './auth.schema.js';
-import type { NewSession, SessionMeta } from './auth.types.js';
-import { sessionsService } from './sessions.service.js';
+import type { LoginResult } from './auth.types.js';
+import { tokenService } from './token.service.js';
 
 const BCRYPT_ROUNDS = 10;
 
-export type LoginResult = { user: PublicUser; session: NewSession };
-
 export const authService = {
-  async register(input: RegisterBody, meta: SessionMeta = {}): Promise<LoginResult> {
+  async register(input: RegisterBody): Promise<LoginResult> {
     if (await usersRepository.findByEmail(input.email)) {
       throw ApiError.of('EMAIL_TAKEN');
     }
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
     const user = await usersRepository.create({ ...input, passwordHash });
-    return { user, session: await sessionsService.create(user._id, meta) };
+    return { user, token: tokenService.sign(user) };
   },
 
-  async login(input: LoginBody, meta: SessionMeta = {}): Promise<LoginResult> {
+  async login(input: LoginBody): Promise<LoginResult> {
     const record = await usersRepository.findByEmail(input.email);
     if (!record || !(await bcrypt.compare(input.password, record.passwordHash))) {
       throw ApiError.of('INVALID_CREDENTIALS');
     }
     const { passwordHash: _omit, ...user } = record;
-    return { user, session: await sessionsService.create(user._id, meta) };
-  },
-
-  /** Ends the session behind a cookie token. A missing token is not an error. */
-  async logout(token: string | undefined): Promise<void> {
-    if (token) await sessionsService.destroy(token);
+    return { user, token: tokenService.sign(user) };
   },
 
   async getProfile(userId: string): Promise<PublicUser> {

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { withAuthHeader } from '../services/token.js';
 import { useAppDispatch, useAppSelector } from '../store/hooks.js';
 import {
   bootstrapAuth,
@@ -20,7 +21,7 @@ import {
 } from '../store/index.js';
 
 axios.defaults.baseURL = import.meta.env?.VITE_BASE_URL || '';
-axios.defaults.withCredentials = true;
+axios.interceptors.request.use(withAuthHeader);
 
 export const AppContext = createContext(null);
 

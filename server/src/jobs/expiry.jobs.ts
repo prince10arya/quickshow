@@ -1,5 +1,4 @@
 import { inngest } from '../config/inngest.js';
-import { sessionsService } from '../modules/auth/sessions.service.js';
 import { bookingSessionService } from '../modules/booking-sessions/booking-session.service.js';
 import { expireStaleBookings } from '../modules/bookings/bookings.service.js';
 import { idempotencyService } from '../modules/idempotency/idempotency.service.js';
@@ -30,10 +29,4 @@ const purgeIdempotencyKeys = inngest.createFunction(
   async () => ({ purged: await idempotencyService.purgeExpired() })
 );
 
-const purgeLoginSessions = inngest.createFunction(
-  { id: 'purge-expired-login-sessions' },
-  { cron: '0 * * * *' },
-  async () => ({ purged: await sessionsService.purgeExpired() })
-);
-
-export const functions = [sweepExpired, purgeIdempotencyKeys, purgeLoginSessions];
+export const functions = [sweepExpired, purgeIdempotencyKeys];

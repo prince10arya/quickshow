@@ -138,14 +138,6 @@ Content-Type: {{contentType}}
 GET {{baseUrl}}/api/auth/me
 Authorization: Bearer {{authToken}}
 
-### 3.4 Refresh Token
-POST {{baseUrl}}/api/auth/refresh
-Content-Type: {{contentType}}
-
-### 3.5 Logout
-POST {{baseUrl}}/api/auth/logout
-Content-Type: {{contentType}}
-
 ###############################################################################
 # 4. SHOWS & MOVIES ENDPOINTS
 ###############################################################################
