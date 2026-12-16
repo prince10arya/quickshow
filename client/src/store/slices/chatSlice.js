@@ -52,6 +52,7 @@ const syncMessagesToStorage = (messages) => {
     content: msg.content || '',
     widgets: Array.isArray(msg.widgets) ? msg.widgets : [],
     bookingSummary: msg.bookingSummary || null,
+    steps: Array.isArray(msg.steps) ? msg.steps : [],
   }));
   const json = JSON.stringify(serializable);
   safeSetItem(CHAT_MESSAGES_KEY, json);

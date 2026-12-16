@@ -71,6 +71,7 @@ export const ChatMessageList = ({
 
   const showSteps = loading && thinkingSteps.length > 0;
   const showTool = !showSteps && Boolean(activeTool);
+  const liveSteps = loading ? thinkingSteps : [];
 
   const renderWidget = (widget, key) => {
     switch (widget.type) {
@@ -120,13 +121,21 @@ export const ChatMessageList = ({
           const hasLegacySummary =
             message.bookingSummary && !message.widgets?.some((w) => w.type === 'booking_summary');
           const waitingForText = message.isStreaming && !message.content;
+          // Steps belong to their message and stay above its content for its whole life.
+          const steps = message.steps?.length ? message.steps : isLast ? liveSteps : [];
+          const hasSteps = steps.length > 0;
 
           return (
             <div key={`assistant-${index}`} className="flex gap-2.5">
               <AssistantMark />
               <div className="flex min-w-0 flex-1 flex-col gap-3 text-sm">
+                {hasSteps ? (
+                  <AgentThinking steps={steps} running={Boolean(message.isStreaming)} />
+                ) : (
+                  isLast && showTool && <ToolThinkingWidget toolName={activeTool.name} />
+                )}
                 {message.content && <ChatMessageMarkdown content={message.content} />}
-                {waitingForText && !(isLast && (showSteps || showTool)) && <TypingDots />}
+                {waitingForText && !hasSteps && !(isLast && showTool) && <TypingDots />}
 
                 {message.widgets?.map((widget, wIdx) => renderWidget(widget, `widget-${wIdx}`))}
 
@@ -138,9 +147,6 @@ export const ChatMessageList = ({
                     onProceedToPayment={onProceedToPayment}
                   />
                 )}
-
-                {isLast && showSteps && <AgentThinking thinkingSteps={thinkingSteps} loading={loading} />}
-                {isLast && showTool && <ToolThinkingWidget toolName={activeTool.name} />}
               </div>
             </div>
           );
@@ -152,7 +158,7 @@ export const ChatMessageList = ({
             <AssistantMark />
             <div className="flex-1 pt-1">
               {showSteps ? (
-                <AgentThinking thinkingSteps={thinkingSteps} loading={loading} />
+                <AgentThinking steps={thinkingSteps} running />
               ) : showTool ? (
                 <ToolThinkingWidget toolName={activeTool.name} />
               ) : (

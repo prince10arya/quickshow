@@ -15,6 +15,8 @@ import {
   selectAgentStatus,
   selectCurrentActivity,
   selectThinkingSteps,
+  settleThinkingSteps,
+  summarizeThinkingSteps,
 } from '../src/components/chat/agent/activityUtils.js';
 import {
   BOOKING_STEPS,
@@ -299,4 +301,30 @@ test('12. selectThinkingSteps produces cinema domain step progression', () => {
   // When stream finishes (loading = false):
   steps = selectThinkingSteps(events, false);
   assert.equal(steps.length, 0);
+});
+
+// 13. Steps persisted on a finished message
+test('13. settleThinkingSteps freezes active steps and summarizeThinkingSteps counts tool steps', () => {
+  let events = agentEventReducer([], { type: 'TOOL_START', payload: { toolName: 'list_all_movies' } });
+  events = agentEventReducer(events, { type: 'TOOL_SUCCESS', payload: { toolName: 'list_all_movies' } });
+  events = agentEventReducer(events, { type: 'TOOL_START', payload: { toolName: 'search_upcoming_shows' } });
+  const live = selectThinkingSteps(events, true);
+  assert.equal(live.at(-1).status, 'active');
+
+  const settled = settleThinkingSteps(live);
+  assert.ok(settled.every((s) => s.status !== 'active'));
+  assert.equal(settled.at(-1).status, 'completed');
+  // untouched input, and unchanged lists are returned as-is
+  assert.equal(live.at(-1).status, 'active');
+  assert.equal(settleThinkingSteps(settled), settled);
+  assert.equal(settleThinkingSteps(undefined), undefined);
+
+  const summary = summarizeThinkingSteps(settled);
+  assert.equal(summary.count, 2);
+  assert.equal(summary.label, 'Worked through 2 steps');
+
+  assert.equal(summarizeThinkingSteps(selectThinkingSteps([], true)).label, 'Answered directly');
+  assert.equal(summarizeThinkingSteps(settled.slice(0, 2)).label, 'Worked through 1 step');
+  const failed = [...settled, { id: 'x', label: 'x', status: 'error' }];
+  assert.equal(summarizeThinkingSteps(failed).label, 'Worked through 3 steps (1 failed)');
 });

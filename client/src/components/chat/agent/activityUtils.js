@@ -196,7 +196,7 @@ export const selectThinkingSteps = (events, loading = false) => {
   /** @type {{ id: string, label: string, status: 'active' | 'completed' | 'error' }[]} */
   const steps = [
     {
-      id: 'step_thinking',
+      id: THINKING_STEP_ID,
       label: 'Thinking...',
       status: activities.length > 0 ? 'completed' : 'active',
     },
@@ -215,3 +215,33 @@ export const selectThinkingSteps = (events, loading = false) => {
   return steps;
 };
 
+
+/** Id of the always-present first step of a turn. */
+export const THINKING_STEP_ID = 'step_thinking';
+
+/**
+ * Freeze a step list once the turn is over: nothing is "active" any more.
+ * Returns the same array when there is nothing to change.
+ *
+ * @param {{ id: string, label: string, status: string }[] | undefined} steps
+ */
+export const settleThinkingSteps = (steps) => {
+  if (!Array.isArray(steps) || !steps.some((step) => step.status === 'active')) return steps;
+  return steps.map((step) => (step.status === 'active' ? { ...step, status: 'completed' } : step));
+};
+
+/**
+ * One-line summary of a finished turn, counting tool steps only
+ * (the leading "Thinking..." step is not interesting on its own).
+ *
+ * @param {{ id: string, status: string }[]} [steps]
+ * @returns {{ count: number, failed: number, label: string }}
+ */
+export const summarizeThinkingSteps = (steps = []) => {
+  const work = steps.filter((step) => step.id !== THINKING_STEP_ID);
+  const count = work.length;
+  const failed = work.filter((step) => step.status === 'error').length;
+  const noun = count === 1 ? 'step' : 'steps';
+  const label = count === 0 ? 'Answered directly' : `Worked through ${count} ${noun}${failed ? ` (${failed} failed)` : ''}`;
+  return { count, failed, label };
+};

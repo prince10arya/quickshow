@@ -3,7 +3,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useAppContext } from '../../../context/AppContext';
 import { getToken } from '../../../services/token.js';
 import { agentEventReducer, INITIAL_AGENT_EVENTS } from '../agent/eventReducer.js';
-import { selectActivities, selectCurrentActivity, selectAgentStatus, selectThinkingSteps } from '../agent/activityUtils.js';
+import {
+  selectActivities,
+  selectCurrentActivity,
+  selectAgentStatus,
+  selectThinkingSteps,
+  settleThinkingSteps,
+} from '../agent/activityUtils.js';
 import { selectCurrentBookingStep, selectCompletedSteps } from '../agent/bookingProgress.js';
 import {
   selectChatMessages,
@@ -139,6 +145,8 @@ export const useChatStream = () => {
         content: '',
         widgets: [],
         bookingSummary: null,
+        // Process steps live on the message so they stay with the turn they belong to.
+        steps: selectThinkingSteps(INITIAL_AGENT_EVENTS, true),
         isStreaming: true,
       };
 
@@ -148,6 +156,21 @@ export const useChatStream = () => {
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+
+      // Mirror of the agent events for this turn, so the steps can be stored on the message.
+      let turnEvents = INITIAL_AGENT_EVENTS;
+      const recordAgentEvent = (action) => {
+        turnEvents = agentEventReducer(turnEvents, action);
+        dispatchAgentEvent(action);
+        const steps = selectThinkingSteps(turnEvents, true);
+        setMessages((prev) => {
+          const lastIndex = prev.length - 1;
+          if (lastIndex < 0 || prev[lastIndex].role !== 'assistant') return prev;
+          const updated = [...prev];
+          updated[lastIndex] = { ...updated[lastIndex], steps };
+          return updated;
+        });
+      };
 
       try {
         const activeConvId = conversationIdRef.current;
@@ -241,7 +264,7 @@ export const useChatStream = () => {
               } else if (event.type === 'tool_start') {
                 console.log(`[Client:Chat] ⚙️ tool_start received: "${event.tool}"`, event.input);
                 setActiveTool({ name: event.tool, input: event.input });
-                dispatchAgentEvent({
+                recordAgentEvent({
                   type: 'TOOL_START',
                   payload: { toolName: event.tool, input: event.input, timestamp: Date.now() },
                 });
@@ -251,7 +274,7 @@ export const useChatStream = () => {
                   widgetType: event.widget?.type,
                 });
                 setActiveTool(null);
-                dispatchAgentEvent({
+                recordAgentEvent({
                   type: 'TOOL_SUCCESS',
                   payload: {
                     toolName: event.tool,
@@ -326,6 +349,7 @@ export const useChatStream = () => {
                       content: streamedContent || event.message || updated[lastIndex].content,
                       bookingSummary: finalBookingSummary,
                       widgets: [...accumulatedWidgets],
+                      steps: settleThinkingSteps(updated[lastIndex].steps),
                       isStreaming: false,
                     };
                   }
@@ -334,7 +358,7 @@ export const useChatStream = () => {
               } else if (event.type === 'error') {
                 console.error('[Client:Chat] ❌ Stream error event:', event.message);
                 setError(event.message || 'An error occurred during streaming.');
-                dispatchAgentEvent({
+                recordAgentEvent({
                   type: 'TOOL_ERROR',
                   payload: {
                     message: event.message,
@@ -355,6 +379,7 @@ export const useChatStream = () => {
           if (lastIndex >= 0 && updated[lastIndex].role === 'assistant') {
             updated[lastIndex] = {
               ...updated[lastIndex],
+              steps: settleThinkingSteps(updated[lastIndex].steps),
               isStreaming: false,
             };
           }
@@ -367,7 +392,7 @@ export const useChatStream = () => {
         }
         console.error('[Client:Chat] ❌ Stream request failed:', reqErr.message);
         setError(reqErr.message || 'The assistant is currently unavailable.');
-        dispatchAgentEvent({
+        recordAgentEvent({
           type: 'TOOL_ERROR',
           payload: {
             message: reqErr.message || 'The assistant is currently unavailable.',
@@ -383,6 +408,17 @@ export const useChatStream = () => {
           return prev;
         });
       } finally {
+        // Aborted or failed turns must not keep a spinner or a "streaming" flag behind.
+        setMessages((prev) => {
+          const lastIndex = prev.length - 1;
+          const last = prev[lastIndex];
+          if (!last || last.role !== 'assistant' || (!last.isStreaming && !last.steps?.some((st) => st.status === 'active'))) {
+            return prev;
+          }
+          const updated = [...prev];
+          updated[lastIndex] = { ...last, steps: settleThinkingSteps(last.steps), isStreaming: false };
+          return updated;
+        });
         setLoading(false);
         setActiveTool(null);
         abortControllerRef.current = null;
