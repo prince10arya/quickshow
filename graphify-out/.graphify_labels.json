@@ -178,7 +178,8 @@
   "176": "preference-extractor.test.ts",
   "177": "bookings.test.ts",
   "178": "MovieDetails.jsx",
-  "179": "users.routes.ts",
+  "179": "conversation.types.ts",
+  "180": "chat.controller.ts",
   "181": "vercelRewrites.test.js",
   "182": "date.utils.ts",
   "183": "RecommendationEventRepositoryPort",
@@ -191,7 +192,14 @@
   "190": "shows.repository.ts",
   "191": "memory.repository.ts",
   "192": "evidence-classifier.ts",
+  "193": "evidence-classifier.ts",
+  "194": "users.repository.ts",
+  "195": "chat-stream-handler.test.ts",
+  "196": "admin.repository.ts",
+  "197": "preference.service.ts",
   "198": "api-error.ts",
   "204": "preference-confidence.test.ts",
-  "206": "evidence-classifier.test.ts"
+  "205": "mcp-client.ts",
+  "206": "evidence-classifier.test.ts",
+  "207": "preference-learning.test.ts"
 }
