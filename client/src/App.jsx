@@ -22,10 +22,12 @@ import ChatLauncher from './components/ChatLauncher';
 import CookieConsentToast from './components/CookieConsentToast';
 
 const App = () => {
-  const isAdminRoute = useLocation().pathname.startsWith('/admin');
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
   const { adminStatus } = useAppContext();
-  // The admin shell replaces the site chrome. A signed-in non-admin sees the 403 page inside the normal chrome instead.
-  const hideSiteChrome = isAdminRoute && adminStatus !== 'denied';
+  // The admin shell and the login page replace the site chrome. A signed-in non-admin sees the 403 page inside the normal chrome instead.
+  const isAuthRoute = pathname === '/login';
+  const hideSiteChrome = isAuthRoute || (isAdminRoute && adminStatus !== 'denied');
 
   return (
     <>
