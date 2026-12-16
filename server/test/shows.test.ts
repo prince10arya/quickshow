@@ -91,6 +91,45 @@ test('addShow fetches an unknown movie, stores genres and links, and inserts one
   assert.equal(movie.original_language, 'en');
 });
 
+test('addShow rejects showtimes before the release date of a new movie and stores nothing', async () => {
+  const { service } = await makeService(async () => ({ ...provider, releaseDate: '2027-01-10' }));
+  await assert.rejects(
+    () =>
+      service.addShow({
+        movieId: 'tt0001',
+        showPrice: 100,
+        showsInput: [
+          { date: '2027-01-09', time: ['23:00'] },
+          { date: '2027-01-10', time: ['10:00'] },
+        ],
+      }),
+    (error: { code?: string }) => error.code === 'SHOW_BEFORE_RELEASE'
+  );
+  const { db } = await import('../src/config/db.js');
+  const { sql } = await import('drizzle-orm');
+  const counts = await db.execute<{ n: number }>(
+    sql`SELECT (SELECT COUNT(*) FROM movies)::int + (SELECT COUNT(*) FROM shows)::int AS n`
+  );
+  assert.equal(counts.rows[0]?.n, 0);
+});
+
+test('addShow rejects showtimes before the release date of a stored movie but allows the release day', async () => {
+  await testDb.exec(`
+    INSERT INTO movies (id, title, overview, poster_path, release_date, vote_average, runtime)
+    VALUES ('tt0003', 'Upcoming', 'o', 'p.jpg', '2027-02-01', 8, 100)`);
+  const { service } = await makeService();
+  await assert.rejects(
+    () => service.addShow({ movieId: 'tt0003', showPrice: 100, showsInput: [{ date: '2027-01-31', time: ['10:00'] }] }),
+    (error: { code?: string }) => error.code === 'SHOW_BEFORE_RELEASE'
+  );
+  const result = await service.addShow({
+    movieId: 'tt0003',
+    showPrice: 100,
+    showsInput: [{ date: '2027-02-01', time: ['10:00'] }],
+  });
+  assert.equal(result.created, 1);
+});
+
 test('addShow reuses a stored movie without calling the provider and does not duplicate genres', async () => {
   await seedMovie('tt0002', 'Stored', ['Comedy']);
   const { service, calls } = await makeService();

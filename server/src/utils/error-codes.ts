@@ -10,6 +10,7 @@ export const ERROR_CATALOG = {
   MALFORMED_JSON: { status: 400, message: 'The request body is not valid JSON.' },
   INVALID_ID: { status: 400, message: 'Invalid identifier or value format.' },
   INVALID_SHOW_TIME: { status: 400, message: 'Invalid show date or time.' },
+  SHOW_BEFORE_RELEASE: { status: 400, message: 'Showtimes cannot be added before the movie release date.' },
   VALUE_TOO_LONG: { status: 400, message: 'A value is longer than allowed.' },
   NUMBER_OUT_OF_RANGE: { status: 400, message: 'A number is outside the allowed range.' },
   INVALID_DATE: { status: 400, message: 'A date or time value is invalid.' },

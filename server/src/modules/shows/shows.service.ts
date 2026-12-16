@@ -28,6 +28,20 @@ export const buildStartTimes = (showsInput: readonly ShowDateInput[]): Date[] =>
     })
   );
 
+/**
+ * Rejects any show dated before the movie's release date (both are `YYYY-MM-DD`, so string order is date order).
+ * The release day itself is allowed.
+ */
+export const assertNotBeforeRelease = (releaseDate: string, showsInput: readonly ShowDateInput[]): void => {
+  const release = releaseDate.slice(0, 10);
+  const early = showsInput.filter(({ date }) => date < release).map(({ date }) => date);
+  if (early.length === 0) return;
+  throw ApiError.of('SHOW_BEFORE_RELEASE', {
+    message: `Movie releases on ${release}. Remove showtimes before that date (${[...new Set(early)].sort().join(', ')}).`,
+    details: [{ field: 'showsInput', message: `Earliest allowed date is ${release}.`, location: 'body' }],
+  });
+};
+
 export const groupShowTimesByDate = (
   shows: readonly { showId: string; startsAt: string }[]
 ): ShowTimesByDate => {
@@ -51,6 +65,8 @@ export const createShowsService = (deps: ShowsServiceDeps) => ({
     // Call the provider before opening the transaction so no connection is held during HTTP.
     const existing = await showsRepository.findMovieById(input.movieId);
     const newMovie = existing ? null : await deps.imdb.fetchMovie(input.movieId);
+    const releaseDate = existing?.release_date ?? newMovie?.releaseDate;
+    if (releaseDate) assertNotBeforeRelease(releaseDate, input.showsInput);
 
     const created = await deps.database.transaction(async (tx) => {
       if (newMovie) {
