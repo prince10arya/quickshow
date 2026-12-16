@@ -1,165 +1,161 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowRight, CalendarIcon, ClockIcon, ChevronLeft, ChevronRight, StarIcon } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useAppContext } from "../context/AppContext";
-import timeFormat from "../lib/timeFormat";
+import { useState, useEffect, useCallback } from 'react';
+import { ArrowRight, CalendarBlank, Clock, CaretLeft, CaretRight, Star } from '@phosphor-icons/react';
+import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../context/AppContext';
+import timeFormat from '../lib/timeFormat';
 
-const SLIDE_INTERVAL = 5000;
+const SLIDE_INTERVAL = 6000;
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const HeroSection = () => {
   const navigate = useNavigate();
   const { shows } = useAppContext();
   const [current, setCurrent] = useState(0);
-  const [animating, setAnimating] = useState(false);
-  const timerRef = useRef(null);
+  const [paused, setPaused] = useState(false);
 
   const total = shows.length;
+  const canSlide = total > 1;
 
-  const goTo = useCallback(
-    (index) => {
-      if (animating || total === 0) return;
-      setAnimating(true);
-      setCurrent((index + total) % total);
-      setTimeout(() => setAnimating(false), 600);
-    },
-    [animating, total]
-  );
+  const goTo = useCallback((index) => setCurrent((index + total) % total), [total]);
 
-  const next = useCallback(() => goTo(current + 1), [current, goTo]);
-  const prev = useCallback(() => goTo(current - 1), [current, goTo]);
-
-  // Auto-advance
   useEffect(() => {
-    if (total === 0) return;
-    timerRef.current = setInterval(next, SLIDE_INTERVAL);
-    return () => clearInterval(timerRef.current);
-  }, [next, total]);
-
-  // Pause on hover
-  const pauseTimer = () => clearInterval(timerRef.current);
-  const resumeTimer = () => {
-    timerRef.current = setInterval(next, SLIDE_INTERVAL);
-  };
+    if (!canSlide || paused || prefersReducedMotion()) return;
+    const id = setTimeout(() => goTo(current + 1), SLIDE_INTERVAL);
+    return () => clearTimeout(id);
+  }, [canSlide, paused, current, goTo]);
 
   if (total === 0) {
-    // Fallback static slide when shows not loaded yet
     return (
-      <div className="hero-section hero-fallback">
-        <div className="hero-overlay" />
-        <div className="hero-content">
-          <h1 className="hero-title">Welcome to QuickShow</h1>
-          <p className="hero-description">Book your favourite movies instantly.</p>
-          <button className="hero-btn" onClick={() => navigate("/movies")}>
-            Explore Movies <ArrowRight className="w-5 h-5" />
+      <section className="page-gutter relative flex h-[70vh] min-h-[520px] items-end pb-20">
+        <div className="max-w-xl">
+          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Welcome to QuickShow</h1>
+          <p className="mt-4 text-zinc-400">Book your favourite movies in a few taps.</p>
+          <button className="btn-primary mt-8 h-12 px-7 text-sm" onClick={() => navigate('/movies')}>
+            Explore movies <ArrowRight size={18} weight="bold" />
           </button>
         </div>
-      </div>
+      </section>
     );
   }
 
-  const show = shows[current];
+  const show = shows[Math.min(current, total - 1)];
   const movie = show.movie ?? show;
-  const bg =  movie.poster_path;
-  const genres = movie.genres?.slice(0, 3).join(" | ");
-  const year = movie.release_date?.split("-")[0];
+  const genres = movie.genres?.slice(0, 3).join(', ');
+  const year = movie.release_date?.split('-')[0];
 
   return (
-    <div
-      className="hero-section"
-      onMouseEnter={pauseTimer}
-      onMouseLeave={resumeTimer}
+    <section
+      aria-roledescription="carousel"
+      aria-label="Now showing"
+      className="relative isolate h-[88vh] min-h-[600px] max-h-[880px] overflow-hidden"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
     >
-      {/* Slides */}
+      {/* Backdrops: blurred posters, cross-faded */}
       {shows.map((s, i) => {
+        const m = s.movie ?? s;
         return (
           <div
             key={s._id ?? i}
-            className={`hero-slide ${i === current ? "hero-slide--active" : ""}`}
-            style={{ backgroundImage: `url(${bg})` }}
-            aria-hidden={i !== current}
-          />
+            aria-hidden="true"
+            className={`absolute inset-0 -z-20 transition-opacity duration-700 ease-out ${i === current ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <img src={m.poster_path} alt="" className="h-full w-full object-cover object-top opacity-70 lg:scale-110 lg:object-center lg:opacity-45 lg:blur-2xl" />
+          </div>
         );
       })}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-zinc-950/30" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/60" />
 
-      {/* Dark gradient overlay */}
-      <div className="hero-overlay" />
-
-      {/* Content */}
-      <div className={`hero-content ${animating ? "hero-content--fade" : ""}`}>
-        {movie.vote_average && (
-          <span className="hero-badge">
-            <StarIcon className="w-3.5 h-3.5 fill-current text-yellow-400" />
-            {movie.vote_average.toFixed(1)}
-          </span>
-        )}
-
-        <h1 className="hero-title">{movie.title}</h1>
-
-        <div className="hero-meta">
-          {genres && <span>{genres}</span>}
-          {year && (
-            <span className="hero-meta-item">
-              <CalendarIcon className="w-4 h-4" />
-              {year}
+      <div className="page-gutter flex h-full items-end gap-12 pb-20 pt-28 md:items-center md:pb-16">
+        <div key={current} className="max-w-xl animate-[hero-in_500ms_var(--ease-out-strong)_both] motion-reduce:animate-none">
+          {movie.vote_average != null && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30">
+              <Star size={14} weight="fill" />
+              {Number(movie.vote_average).toFixed(1)} rating
             </span>
           )}
-          {movie.runtime && (
-            <span className="hero-meta-item">
-              <ClockIcon className="w-4 h-4" />
-              {timeFormat(movie.runtime)}
-            </span>
+
+          <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-7xl">
+            {movie.title}
+          </h1>
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-zinc-300">
+            {genres && <span>{genres}</span>}
+            {year && (
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarBlank size={16} className="text-zinc-500" /> {year}
+              </span>
+            )}
+            {movie.runtime ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={16} className="text-zinc-500" /> {timeFormat(movie.runtime)}
+              </span>
+            ) : null}
+          </div>
+
+          {movie.overview && (
+            <p className="mt-5 line-clamp-3 max-w-lg text-[15px] leading-relaxed text-zinc-400">{movie.overview}</p>
           )}
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button className="btn-primary h-12 px-7 text-sm" onClick={() => navigate(`/movies/${show._id}/book`)}>
+              Book tickets <ArrowRight size={18} weight="bold" />
+            </button>
+            <button className="btn-ghost h-12 px-7 text-sm" onClick={() => navigate('/movies')}>
+              All movies
+            </button>
+          </div>
         </div>
 
-        {movie.overview && (
-          <p className="hero-description">{movie.overview}</p>
-        )}
-
-        <div className="hero-actions">
-          <button
-            className="hero-btn"
-            onClick={() => navigate(`/movies/${show._id}`)}
-          >
-            Book Tickets <ArrowRight className="w-5 h-5" />
-          </button>
-          <button
-            className="hero-btn hero-btn--ghost"
-            onClick={() => navigate("/movies")}
-          >
-            All Movies
-          </button>
-        </div>
-      </div>
-
-      {/* Prev / Next */}
-      <button className="hero-nav hero-nav--prev" onClick={prev} aria-label="Previous">
-        <ChevronLeft className="w-6 h-6" />
-      </button>
-      <button className="hero-nav hero-nav--next" onClick={next} aria-label="Next">
-        <ChevronRight className="w-6 h-6" />
-      </button>
-
-      {/* Dots */}
-      <div className="hero-dots">
-        {shows.map((_, i) => (
-          <button
-            key={i}
-            className={`hero-dot ${i === current ? "hero-dot--active" : ""}`}
-            onClick={() => goTo(i)}
-            aria-label={`Go to slide ${i + 1}`}
-          />
-        ))}
-      </div>
-
-      {/* Progress bar */}
-      <div className="hero-progress">
-        <div
-          key={current}
-          className="hero-progress-bar"
-          style={{ animationDuration: `${SLIDE_INTERVAL}ms` }}
+        <img
+          key={`poster-${current}`}
+          src={movie.poster_path}
+          alt={`${movie.title} poster`}
+          className="ml-auto hidden aspect-[2/3] w-64 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-white/10 lg:block xl:w-72 animate-[hero-in_600ms_var(--ease-out-strong)_both] motion-reduce:animate-none"
         />
       </div>
-    </div>
+
+      {canSlide && (
+        <>
+          <div className="page-gutter absolute inset-x-0 bottom-6 flex items-center justify-end gap-3">
+            <button onClick={() => goTo(current - 1)} aria-label="Previous movie"
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-zinc-950/40 text-white backdrop-blur transition hover:bg-white/10">
+              <CaretLeft size={18} weight="bold" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              {shows.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to movie ${i + 1} of ${total}`}
+                  aria-current={i === current}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? 'w-6 bg-primary' : 'w-1.5 bg-white/30 hover:bg-white/60'}`}
+                />
+              ))}
+            </div>
+            <button onClick={() => goTo(current + 1)} aria-label="Next movie"
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-zinc-950/40 text-white backdrop-blur transition hover:bg-white/10">
+              <CaretRight size={18} weight="bold" />
+            </button>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/5">
+            <div
+              key={`${current}-${paused}`}
+              className="h-full bg-primary motion-reduce:hidden"
+              style={{
+                animation: paused ? 'none' : `hero-progress ${SLIDE_INTERVAL}ms linear forwards`,
+                width: paused ? 0 : undefined,
+              }}
+            />
+          </div>
+        </>
+      )}
+    </section>
   );
 };
 

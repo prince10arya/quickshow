@@ -1,30 +1,16 @@
-import { useNavigate } from "react-router-dom";
-import MovieCard from "./MovieCard"
+import { MovieGrid } from './MovieCard';
+import SectionHeader from './SectionHeader';
 
-const YouMayLike = ( { shows }) => {
+const YouMayLike = ({ shows, excludeId }) => {
+  const picks = shows.filter((m) => m._id !== excludeId).slice(0, 5);
+  if (picks.length === 0) return null;
 
-  const navigate = useNavigate();
   return (
-    <>
-      <p className=" mb-5 font-semibold text-lg">You may like</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-6 ">
-        {shows.slice(0, 4).map((movie, index) => (
-          <MovieCard key={index} movie={movie} />
-        ))}
-      </div>
-      <div className=" flex justify-center mt-20">
-        <button
-          className="btn-style px-10 py-3 rounded-full"
-          onClick={() => {
-            navigate("/movies");
-            scrollTo(0, 0);
-          }}
-        >
-          Show More
-        </button>
-      </div>
-    </>
+    <section>
+      <SectionHeader title="You may also like" actionTo="/movies" />
+      <MovieGrid movies={picks} />
+    </section>
   );
-}
+};
 
-export default YouMayLike
+export default YouMayLike;

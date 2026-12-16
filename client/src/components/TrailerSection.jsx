@@ -1,8 +1,21 @@
-import React, { useState, useRef } from "react";
-import { dummyTrailers } from "../assets/assets";
-import ReactPlayer from "react-player";
-import screenfull from "screenfull";
-import { PlayCircleIcon } from "lucide-react";
+import { useState, useRef } from 'react';
+import ReactPlayer from 'react-player';
+import screenfull from 'screenfull';
+import { Play, Pause, SpeakerHigh, SpeakerSlash, CornersOut, PictureInPicture } from '@phosphor-icons/react';
+import { dummyTrailers } from '../assets/assets';
+import SectionHeader from './SectionHeader';
+
+const ControlButton = ({ label, onClick, children, className = '' }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    title={label}
+    className={`grid h-9 w-9 place-items-center rounded-full text-white transition-colors hover:bg-white/15 ${className}`}
+  >
+    {children}
+  </button>
+);
 
 const TrailerSection = () => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -10,28 +23,20 @@ const TrailerSection = () => {
   const [volume, setVolume] = useState(0.8);
   const [pip, setPip] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [currentTrailer, setCurrentTrailer] = useState(dummyTrailers[0])
-
-  const playerRef = useRef(null);
+  const [currentTrailer, setCurrentTrailer] = useState(dummyTrailers[0]);
   const playerWrapperRef = useRef(null);
 
   const toggleFullscreen = () => {
-    if (screenfull.isEnabled) {
-      screenfull.toggle(playerWrapperRef.current);
-    }
+    if (screenfull.isEnabled) screenfull.toggle(playerWrapperRef.current);
   };
-
-  // Keyboard Shortcuts
- 
 
   const showControls = !isPlaying || isHovered;
 
   return (
-    <div className="relative px-6 md:px-16 lg:px-24 xl:px-44 py-20 overflow-hidden">
-      {/* Background Blurred Video */}
+    <section className="page-gutter relative overflow-hidden py-20 md:py-24">
       {isPlaying && (
-        <div className="absolute inset-0 z-0 flex justify-center items-center overflow-hidden pointer-events-none">
-          <div className="w-full aspect-video relative">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center overflow-hidden">
+          <div className="relative aspect-video w-full">
             <ReactPlayer
               url={currentTrailer.videoUrl}
               playing
@@ -40,82 +45,91 @@ const TrailerSection = () => {
               controls={false}
               width="100%"
               height="100%"
-              className="absolute top-0 left-0 scale-125 blur-2xl brightness-[0.3]"
+              className="absolute left-0 top-0 scale-125 blur-2xl brightness-[0.3]"
             />
           </div>
         </div>
       )}
 
-      {/* Foreground Player */}
-      <div className="relative z-10">
-        <p className="text-gray-300 font-medium text-lg max-w-[960px]">
-          Trailers
-        </p>
+      <SectionHeader title="Trailers" />
+
+      <div
+        ref={playerWrapperRef}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocusCapture={() => setIsHovered(true)}
+        className="relative mx-auto aspect-video w-full max-w-6xl overflow-hidden rounded-2xl bg-black ring-1 ring-white/10"
+      >
+        <ReactPlayer
+          url={currentTrailer.videoUrl}
+          playing={isPlaying}
+          muted={isMuted}
+          volume={volume}
+          pip={pip}
+          controls={false}
+          width="100%"
+          height="100%"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+        />
 
         <div
-          ref={playerWrapperRef}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          className="relative mt-6 w-full max-w-6xl mx-auto aspect-video rounded-xl overflow-hidden bg-black"
+          className={`absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3 pb-3 pt-10 transition-opacity duration-200 ${
+            showControls ? 'opacity-100' : 'pointer-events-none opacity-0'
+          }`}
         >
-          <ReactPlayer
-            ref={playerRef}
-            url={currentTrailer.videoUrl}
-            playing={isPlaying}
-            muted={isMuted}
-            volume={volume}
-            pip={pip}
-            controls={false}
-            width="100%"
-            height="100%"
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
+          <ControlButton label={isPlaying ? 'Pause' : 'Play'} onClick={() => setIsPlaying((p) => !p)}>
+            {isPlaying ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
+          </ControlButton>
+          <ControlButton label={isMuted ? 'Unmute' : 'Mute'} onClick={() => setIsMuted((m) => !m)} className="hidden sm:grid">
+            {isMuted ? <SpeakerSlash size={20} /> : <SpeakerHigh size={20} />}
+          </ControlButton>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={volume}
+            aria-label="Volume"
+            onChange={(e) => setVolume(parseFloat(e.target.value))}
+            className="ml-1 hidden w-24 accent-primary sm:block"
           />
-
-          {/* Custom Controls */}
-          {showControls && (
-            <div className="absolute bottom-0 left-0 w-full h-[10px] sm:h-[35px] bg-white/10 backdrop-blur border-t border-white/20 bg-opacity-50 p-3 text-white flex items-center justify-between gap-4 text-sm transition-opacity duration-300">
-              <button onClick={() => setIsPlaying((prev) => !prev)}>
-                {isPlaying ? "⏸ Pause" : "▶ Play"}
-              </button>
-
-              <button
-                className=" hidden sm:block"
-                onClick={() => setIsMuted((prev) => !prev)}
-              >
-                {isMuted ? "🔇 Unmute" : "🔊 Mute"}
-              </button>
-
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={volume}
-                onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className=" w-15 sm:w-24 hidden sm:block"
-              />
-
-              <button onClick={toggleFullscreen}>⛶ Fullscreen</button>
-              <button onClick={() => setPip((prev) => !prev)}>📺 PiP</button>
-            </div>
-          )}
+          <div className="ml-auto flex items-center gap-1">
+            <ControlButton label="Picture in picture" onClick={() => setPip((p) => !p)}>
+              <PictureInPicture size={20} />
+            </ControlButton>
+            <ControlButton label="Fullscreen" onClick={toggleFullscreen}>
+              <CornersOut size={20} />
+            </ControlButton>
+          </div>
         </div>
       </div>
-      <div className=" group grid grid-cols-4 gap-4 md:gap-8 mt-8 max-w-3xl mx-auto ">
-        {dummyTrailers.map((trailer) => {
-            return (
-                <div key={trailer.image}  className=" relative group-hover:not-hover:opacity-50 hover:-translate-y-1 duration-300 transition max-sm:h-full sm:max-h-60 cursor-pointer"
-                onClick={() => {setCurrentTrailer(trailer)}}
-                >
-                    <img src={trailer.image} alt="trailer" className=" rounded-lg sm:w-full sm:h-full object-cover brightness-75" />
-                    <PlayCircleIcon strokeWidth={1.6} className=" absolute max-sm:top-5 max-sm:left-1/2 sm:top-1/2 sm:left-1/2 w-5 md:h-12 transform -translate-x-1/2 -translate-y-1/2 "/>
-                </div> 
-            )
-          
+
+      <div className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
+        {dummyTrailers.map((trailer, i) => {
+          const active = trailer.videoUrl === currentTrailer.videoUrl;
+          return (
+            <button
+              key={trailer.image}
+              type="button"
+              onClick={() => setCurrentTrailer(trailer)}
+              aria-label={`Play trailer ${i + 1}`}
+              aria-pressed={active}
+              className={`group relative aspect-video overflow-hidden rounded-xl ring-2 transition ${
+                active ? 'ring-primary' : 'ring-transparent hover:ring-white/30'
+              }`}
+            >
+              <img src={trailer.image} alt="" loading="lazy" className={`h-full w-full object-cover transition ${active ? 'brightness-90' : 'brightness-60 group-hover:brightness-80'}`} />
+              <span className="absolute inset-0 grid place-items-center">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-zinc-950/60 backdrop-blur">
+                  <Play size={16} weight="fill" />
+                </span>
+              </span>
+            </button>
+          );
         })}
       </div>
-    </div>
+    </section>
   );
 };
 
