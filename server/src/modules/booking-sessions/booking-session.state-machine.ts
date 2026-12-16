@@ -60,18 +60,25 @@ export const assertSessionTransition = (
 /**
  * Cascade invalidation: a different movie clears show and seats; a different show clears seats.
  * The status is pulled back to MOVIE_SELECTED / SHOW_SELECTED unless the caller moves it to another state.
+ * A pending confirmation refers to a specific show and seats, so it is cleared whenever those change (unless the
+ * caller sets a new one in the same update). Slots and temporary preferences describe the user's wishes, not a selection,
+ * so they survive.
  */
 export const applyCascadeInvalidations = (
   current: CascadeSource,
   updates: BookingSessionUpdates = {}
 ): BookingSessionUpdates => {
   const result: BookingSessionUpdates = { ...updates };
+  const clearPending = () => {
+    if (updates.pendingConfirmation === undefined) result.pendingConfirmation = null;
+  };
 
   const hasNewMovie = updates.movieId !== undefined && updates.movieId !== null;
   if (hasNewMovie && String(updates.movieId) !== String(current.movieId)) {
     result.showId = null;
     result.selectedSeats = [];
     result.seatCount = 0;
+    clearPending();
     if (!result.status || result.status === current.status) result.status = S.MOVIE_SELECTED;
     return result;
   }
@@ -80,7 +87,15 @@ export const applyCascadeInvalidations = (
   if (hasNewShow && String(updates.showId) !== String(current.showId)) {
     result.selectedSeats = [];
     result.seatCount = 0;
+    clearPending();
     if (!result.status || result.status === current.status) result.status = S.SHOW_SELECTED;
+    return result;
+  }
+
+  if (updates.selectedSeats !== undefined && current.selectedSeats !== undefined) {
+    const before = [...current.selectedSeats].sort().join(',');
+    const after = [...updates.selectedSeats].sort().join(',');
+    if (before !== after) clearPending();
   }
 
   return result;

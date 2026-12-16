@@ -11,7 +11,10 @@ import {
   type BookingSession,
   type BookingSessionStatus,
   type BookingSessionUpdates,
+  type BookingSlots,
   type CreateBookingSessionInput,
+  type PendingConfirmation,
+  type TemporaryPreference,
 } from './booking-session.types.js';
 
 type SessionRow = {
@@ -26,6 +29,9 @@ type SessionRow = {
   selectedSeats: string[];
   status: BookingSessionStatus;
   version: number;
+  slots: BookingSlots | null;
+  temporaryPreferences: TemporaryPreference[] | null;
+  pendingConfirmation: PendingConfirmation | null;
   expiresAt: string | Date | null;
   createdAt: string | Date;
   updatedAt: string | Date;
@@ -33,14 +39,15 @@ type SessionRow = {
 
 /** Column list of a statement's RETURNING / a CTE named `s`. Static text only. */
 const RETURNING = sql.raw(
-  'id, user_id, conversation_id, movie_id, show_id, theatre_id, seat_count, selected_seats, status, version, expires_at, created_at, updated_at'
+  'id, user_id, conversation_id, movie_id, show_id, theatre_id, seat_count, selected_seats, status, version, slots, temporary_preferences, pending_confirmation, expires_at, created_at, updated_at'
 );
 
 /** Selects the session columns (camelCase) plus the joined movie title from a CTE aliased `s`. */
 const SELECT_FROM_CTE = sql.raw(`
   SELECT s.id, s.user_id AS "userId", s.conversation_id AS "conversationId", s.movie_id AS "movieId",
          m.title AS "movieTitle", s.show_id AS "showId", s.theatre_id AS "theatreId", s.seat_count AS "seatCount",
-         s.selected_seats AS "selectedSeats", s.status, s.version, s.expires_at AS "expiresAt",
+         s.selected_seats AS "selectedSeats", s.status, s.version, s.slots, s.temporary_preferences AS "temporaryPreferences",
+         s.pending_confirmation AS "pendingConfirmation", s.expires_at AS "expiresAt",
          s.created_at AS "createdAt", s.updated_at AS "updatedAt"
   FROM s LEFT JOIN movies m ON m.id = s.movie_id`);
 
@@ -49,6 +56,9 @@ const TERMINAL_SQL = sql`('confirmed', 'cancelled', 'expired')`;
 const toSession = (row: SessionRow): BookingSession => ({
   ...row,
   selectedSeats: row.selectedSeats ?? [],
+  slots: row.slots ?? {},
+  temporaryPreferences: row.temporaryPreferences ?? [],
+  pendingConfirmation: row.pendingConfirmation ?? null,
   expiresAt: row.expiresAt === null ? null : toDate(row.expiresAt),
   createdAt: toDate(row.createdAt),
   updatedAt: toDate(row.updatedAt),
@@ -87,6 +97,46 @@ export const bookingSessionRepository = {
     return row ? toSession(row) : null;
   },
 
+  /**
+   * The conversation's most recently expired session whose expiry is within `withinMs`, or null.
+   * Used to carry the user's working memory over to the session that replaces it.
+   */
+  async findLatestExpired(
+    conversationId: string,
+    withinMs: number,
+    executor: DbExecutor = db
+  ): Promise<BookingSession | null> {
+    if (!isUuid(conversationId)) return null;
+    const since = new Date(Date.now() - withinMs);
+    const result = await executor.execute<SessionRow>(sql`
+      WITH s AS (
+        SELECT ${RETURNING} FROM booking_sessions
+        WHERE conversation_id = ${conversationId}::uuid AND status = 'expired' AND expires_at >= ${since}
+        ORDER BY expires_at DESC
+        LIMIT 1
+      )
+      ${SELECT_FROM_CTE}
+    `);
+    const row = result.rows[0];
+    return row ? toSession(row) : null;
+  },
+
+  /** The user's most recently touched session for this show (any status), or null. Links a finished booking back to its chat. */
+  async findLatestForShow(userId: string, showId: string, executor: DbExecutor = db): Promise<BookingSession | null> {
+    if (!isUuid(userId) || !isUuid(showId)) return null;
+    const result = await executor.execute<SessionRow>(sql`
+      WITH s AS (
+        SELECT ${RETURNING} FROM booking_sessions
+        WHERE user_id = ${userId}::uuid AND show_id = ${showId}::uuid
+        ORDER BY updated_at DESC
+        LIMIT 1
+      )
+      ${SELECT_FROM_CTE}
+    `);
+    const row = result.rows[0];
+    return row ? toSession(row) : null;
+  },
+
   async findById(sessionId: string, executor: DbExecutor = db): Promise<BookingSession | null> {
     if (!isUuid(sessionId)) return null;
     const result = await executor.execute<SessionRow>(sql`
@@ -111,12 +161,15 @@ export const bookingSessionRepository = {
       const result = await executor.execute<SessionRow>(sql`
         WITH s AS (
           INSERT INTO booking_sessions (
-            user_id, conversation_id, movie_id, show_id, theatre_id, seat_count, selected_seats, status, version, expires_at
+            user_id, conversation_id, movie_id, show_id, theatre_id, seat_count, selected_seats, status, version,
+            slots, temporary_preferences, pending_confirmation, expires_at
           )
           VALUES (
             ${userId}::uuid, ${data.conversationId}::uuid, ${movieRef(data.movieId ?? null)}, ${showRef(data.showId ?? null)},
             ${data.theatreId ?? DEFAULT_THEATRE_ID}, ${data.seatCount ?? selectedSeats.length},
-            ${toTextArrayLiteral(selectedSeats)}::text[], ${data.status ?? BOOKING_SESSION_STATUS.BROWSING}::booking_session_status, 1, ${expiresAt}
+            ${toTextArrayLiteral(selectedSeats)}::text[], ${data.status ?? BOOKING_SESSION_STATUS.BROWSING}::booking_session_status, 1,
+            ${JSON.stringify(data.slots ?? {})}::jsonb, ${JSON.stringify(data.temporaryPreferences ?? [])}::jsonb,
+            ${data.pendingConfirmation ? JSON.stringify(data.pendingConfirmation) : null}::jsonb, ${expiresAt}
           )
           RETURNING ${RETURNING}
         )
@@ -150,6 +203,18 @@ export const bookingSessionRepository = {
       assignments.push(sql`selected_seats = ${toTextArrayLiteral(updates.selectedSeats)}::text[]`);
     }
     if (updates.status !== undefined) assignments.push(sql`status = ${updates.status}::booking_session_status`);
+    // Partial merge; `null` values are stripped so they clear the slot.
+    if (updates.slots !== undefined) {
+      assignments.push(sql`slots = jsonb_strip_nulls(slots || ${JSON.stringify(updates.slots)}::jsonb)`);
+    }
+    if (updates.temporaryPreferences !== undefined) {
+      assignments.push(sql`temporary_preferences = ${JSON.stringify(updates.temporaryPreferences)}::jsonb`);
+    }
+    if (updates.pendingConfirmation !== undefined) {
+      assignments.push(
+        sql`pending_confirmation = ${updates.pendingConfirmation ? JSON.stringify(updates.pendingConfirmation) : null}::jsonb`
+      );
+    }
     if (updates.expiresAt !== undefined) assignments.push(sql`expires_at = ${updates.expiresAt}`);
 
     const result = await executor.execute<SessionRow>(sql`
